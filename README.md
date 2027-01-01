@@ -653,8 +653,8 @@ then, the editor says what's missing.
   completed with their rules and values once its stylesheet is one of the
   [`references`](#ccssjson), and [Tailwind's](#tailwind) once it's a generator. Setup is in
   [`editors/`](editors/).
-- **VS Code**: the extension in [`editors/vscode/`](editors/vscode/), with highlighting and the
-  language server.
+- **VS Code**: the [CCSS extension](https://marketplace.visualstudio.com/items?itemName=ccss.ccss),
+  with highlighting and the language server. Its source is in [`editors/vscode/`](editors/vscode/).
 - **Helix** and **Zed**: the same, from [`editors/helix/`](editors/helix/) and
   [`editors/zed/`](editors/zed/).
 - **CodeMirror 6**: `@ccss-lang/codemirror`, the language with highlighting, folding and

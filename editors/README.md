@@ -143,8 +143,14 @@ With a completion plugin (nvim-cmp / blink.cmp), add the standard
 
 ## VS Code
 
-The extension is in [`vscode/`](vscode/), whose README says what it does and how it finds the
-compiler. It isn't on the Marketplace yet: package it and install the file.
+Install [CCSS](https://marketplace.visualstudio.com/items?itemName=ccss.ccss) from the Marketplace:
+
+```sh
+code --install-extension ccss.ccss
+```
+
+Its source is in [`vscode/`](vscode/), whose README says what it does and how it finds the compiler. To
+install it from a clone of this repository, package it and install the file:
 
 ```sh
 pnpm install

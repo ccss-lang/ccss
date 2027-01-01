@@ -14,7 +14,7 @@ The compiler is also a language server. In any editor below you get:
 
 | Editor | |
 |---|---|
-| VS Code | The extension in [`editors/vscode`](https://github.com/ccss-lang/ccss/tree/main/editors/vscode). It isn't in the marketplace yet. |
+| VS Code | The [CCSS extension](https://marketplace.visualstudio.com/items?itemName=ccss.ccss), `ccss.ccss` in the Marketplace. |
 | Neovim | Set it up as in [`editors/`](https://github.com/ccss-lang/ccss/tree/main/editors). |
 | Helix | [`editors/helix`](https://github.com/ccss-lang/ccss/tree/main/editors/helix) |
 | Zed | [`editors/zed`](https://github.com/ccss-lang/ccss/tree/main/editors/zed) |
