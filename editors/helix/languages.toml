@@ -18,4 +18,4 @@ language-servers = ["ccss"]
 # The commit is the last to change the grammar: the queries here name its nodes.
 [[grammar]]
 name = "ccss"
-source = { git = "https://github.com/ccss-lang/ccss", rev = "main", subpath = "tree-sitter-ccss" }
+source = { git = "https://github.com/ccss-lang/ccss", rev = "efc804c370efe5dba5aa57ccf8904742ebc737b7", subpath = "tree-sitter-ccss" }

@@ -9,7 +9,7 @@ repository = "https://github.com/ccss-lang/ccss"
 # The commit is the last to change the grammar: the queries here name its nodes.
 [grammars.ccss]
 repository = "https://github.com/ccss-lang/ccss"
-rev = "main"
+rev = "efc804c370efe5dba5aa57ccf8904742ebc737b7"
 path = "tree-sitter-ccss"
 
 [language_servers.ccss]
