@@ -9,11 +9,12 @@ fn parse_and_atomize(src: &str) -> atomize::AtomizedDocument {
     atomize::atomize(&resolved)
 }
 
+/// The real path: on macOS the temporary folder is reached through a link, `/var`.
 fn temp_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("ccss_int_{name}_{}", std::process::id()));
     fs::remove_dir_all(&dir).ok();
     fs::create_dir_all(&dir).unwrap();
-    dir
+    fs::canonicalize(&dir).unwrap()
 }
 
 fn ccss_binary() -> &'static str {

@@ -22,13 +22,16 @@ import {
   writeFileSync,
 } from "node:fs"
 import { basename, delimiter, join, resolve } from "node:path"
-import { tmpdir } from "node:os"
+import * as os from "node:os"
 import { fileURLToPath } from "node:url"
 import { runInNewContext } from "node:vm"
 import { Worker } from "node:worker_threads"
 import { build, createServer, type EnvironmentModuleNode, type Plugin } from "vite"
 import { once } from "node:events"
 import { MET_EVENT, MET_ID, askUnordered } from "./met.js"
+
+/** The real path: on macOS the temporary folder is reached through a link, `/var`. */
+const tmpdir = () => realpathSync(os.tmpdir())
 
 /** Every dot-prefixed `.tmp` file under `dir`: a temporary a write left behind. */
 function temporaries(dir: string): string[] {
