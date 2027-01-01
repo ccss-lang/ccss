@@ -343,11 +343,12 @@ impl<'a> CCSSDocument<'a> {
                     keyframes.push(KeyframesBlock { name: kf_name, body: kf_body });
                 }
                 Rule::media_block => {
+                    let span = Span { start: item.as_span().start(), end: item.as_span().end() };
                     let mut inner = item.into_inner();
                     let keyword = inner.next().unwrap().as_str();
                     let condition = inner.next().unwrap().as_str();
                     let body = opaque_text(inner.next().unwrap());
-                    media.push(MediaBlock { keyword, condition, body });
+                    media.push(MediaBlock { keyword, condition, body, span });
                 }
                 Rule::tokens_block => {
                     let prop_list = item.into_inner().next().unwrap();

@@ -65,6 +65,25 @@ fn of_two_uses_that_contradict_the_first_is_kept() {
     assert_eq!(build.imports.uses.unmet, [("y".to_string(), "x".to_string())]);
 }
 
+/// A contradiction nobody can see isn't one to report: see `Set::order_shows`.
+#[test]
+fn a_contradiction_that_doesnt_show_is_left() {
+    let unmet = |x: &str, y: &str| {
+        let src = format!(".x {{ {x} }} .y {{ {y} }}");
+        let both = uses(&[("xStyles", "yStyles"), ("yStyles", "xStyles")]);
+        build_used(&sources(&[("a.ccss", &src)]), &References::default(), &both).unwrap().imports.uses.unmet.len()
+    };
+    assert_eq!(unmet("display: flex; gap: 1px;", "display: flex; margin: 0;"), 0);
+    assert_eq!(unmet("display: flex; gap: 1px;", "display: flex; gap: 2px;"), 1);
+    // In one class alone it has another value at some widths, which the other class can undo.
+    assert_eq!(unmet("gap: 1px; @media (width > 40rem) { gap: 2px; }", "gap: 1px;"), 1);
+    assert_eq!(unmet("padding: 0;", "padding-left: 0;"), 1);
+    // Specificity settles it, or an `!important`.
+    assert_eq!(unmet("&:hover { color: red; }", "color: blue;"), 0);
+    assert_eq!(unmet("&:hover { color: red; }", "&:hover { color: blue; }"), 1);
+    assert_eq!(unmet("color: red !important;", "color: blue;"), 0);
+}
+
 #[test]
 fn a_use_of_a_class_the_project_doesnt_have_is_left() {
     let files = sources(&[("b.ccss", BUTTON)]);
@@ -143,4 +162,111 @@ fn a_met_pair_that_specificity_orders_is_left() {
     let files = [("a.ccss", ".hot { &:hover { color: red; } } .warm { &:hover { color: blue; } } .ink { color: black; }")];
     assert!(unordered(&files, &[], &["ink hot"]).is_empty());
     assert_eq!(unordered(&files, &[], &["warm hot"]), ["hot > warm: color"]);
+}
+
+/// Two that say the same look alike in either order.
+#[test]
+fn a_met_pair_that_agrees_is_left() {
+    let files = [("a.ccss", ".row { display: flex; } .bar { display: flex; }")];
+    assert!(unordered(&files, &[], &["row bar"]).is_empty());
+}
+
+/// The warnings of declarations outside the order, as `<file>:<line>: <message>`, as a build and the
+/// daemon's give them.
+fn unkept(files: &[(&str, &str)], pairs: &[(&str, &str)]) -> Vec<String> {
+    let sources = sources(files);
+    let said = |warnings: &std::collections::HashMap<PathBuf, Vec<String>>| {
+        let short = |w: &String| {
+            let (file, place, message) = ccss_compiler::diag::read(w).unwrap();
+            format!("{file}:{}: {message}", place.unwrap().0)
+        };
+        let mut all: Vec<String> = warnings.values().flatten().map(short).collect();
+        all.sort();
+        all
+    };
+    let one = said(&build_used(&sources, &References::default(), &uses(pairs)).unwrap().imports.uses.warnings);
+    let mut project = ccss_compiler::incremental::IncrementalProject::new();
+    for (path, src) in &sources {
+        project.set_file(path.clone(), src.clone()).unwrap();
+    }
+    let references = References::default();
+    let held = project.build_used(&|_| Some(&references), &uses(pairs)).unwrap();
+    assert_eq!(one, said(&held.imports.uses.warnings));
+    one
+}
+
+#[test]
+fn two_importants_that_meet_are_said_where_the_first_is() {
+    let b = ("b.ccss", ".b { color: blue !important; }");
+    let said = "`color` is `!important` here and in `.b`, which meets this class on one element, and ccss doesn't put \
+                two `!important`s in order. Without them, the one written later wins";
+    let composed = ("a.ccss", ".a {\n  @compose { b; }\n  color: red !important;\n}");
+    assert_eq!(unkept(&[composed, b], &[]), [format!("a.ccss:3: {said}")]);
+    // Said once, where the app puts the two together as well.
+    assert_eq!(unkept(&[composed, b], &[("aStyles", "bStyles")]), [format!("a.ccss:3: {said}")]);
+    let apart = ("a.ccss", ".a { color: red !important; }");
+    assert_eq!(unkept(&[apart, b], &[("aStyles", "bStyles"), ("bStyles", "aStyles")]), [format!("a.ccss:1: {said}")]);
+    assert!(unkept(&[apart, b], &[]).is_empty());
+}
+
+#[test]
+fn two_importants_one_class_composes_are_said_at_its_compose() {
+    let files = [("a.ccss", ".x { margin: 0 !important; } .y { margin-top: 1px !important; }\n.both {\n  @compose { x; y; }\n}")];
+    let said = unkept(&files, &[]);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].starts_with("a.ccss:3: `.y` and `.x` both set `margin-top` with `!important`, and ccss "), "{said:?}");
+}
+
+#[test]
+fn importants_that_need_no_order_are_left() {
+    let left = |a: &str, b: &str| {
+        let files = format!(".a {{ {a} }} .b {{ {b} }}");
+        assert!(unkept(&[("a.ccss", &files)], &[("aStyles", "bStyles")]).is_empty(), "{files}");
+    };
+    left("color: red !important;", "color: blue;");
+    left("color: red !important;", "color: red !important;");
+    left("color: red !important;", "margin: 0 !important;");
+    left("&:hover { color: red !important; }", "color: blue !important;");
+    left("&::before { color: red !important; }", "&::after { color: blue !important; }");
+}
+
+const TIGHT: (&str, &str) = ("t.ccss", ".tight { padding: 0; &:hover { color: blue; } }");
+
+#[test]
+fn a_rule_written_outside_its_class_is_said_where_it_wins() {
+    let files = [("b.ccss", ".button { padding: 8px; }\n.button:hover { color: red; }"), TIGHT];
+    let pairs = [("tightStyles", "buttonStyles")];
+    assert_eq!(unkept(&files, &pairs), [
+        "b.ccss:2: `.button:hover` is written outside `.button`, so its `color` wins over the one in `.tight`, which is \
+         written to win over `.button`. Write it in `.button`, as `&:hover { … }`"
+    ]);
+    assert!(unkept(&files, &[]).is_empty());
+    assert!(unkept(&files, &[("buttonStyles", "tightStyles")]).is_empty());
+    let inside = [("b.ccss", ".button { padding: 8px; &:hover { color: red; } }"), TIGHT];
+    assert!(unkept(&inside, &pairs).is_empty());
+    // It sets nothing `.tight` does, sets it to the same, or is the more specific.
+    for rule in [".button:hover { margin: 0; }", ".button:hover { color: blue; }", ".button:hover:focus { color: red; }"] {
+        assert!(unkept(&[("b.ccss", &format!(".button {{ padding: 8px; }} {rule}")), TIGHT], &pairs).is_empty(), "{rule}");
+    }
+}
+
+#[test]
+fn a_class_in_an_at_rule_at_the_files_top_is_said_too() {
+    let button = |rest: &str| format!(".button {{ padding: 8px; }}\n@media (width < 40rem) {{ {rest} }}");
+    let said = |rest: &str| unkept(&[("b.ccss", &button(rest)), TIGHT], &[("tightStyles", "buttonStyles")]);
+    let found = said(".button { padding: 4px; }");
+    assert_eq!(found.len(), 1);
+    assert!(found[0].starts_with("b.ccss:2: `.button` is written outside"), "{found:?}");
+    assert!(found[0].ends_with("Write the `@media` in `.button`, with the declarations in it"), "{found:?}");
+    assert!(said(".button:hover { color: red; }")[0].ends_with("with `&:hover { … }` in it"));
+    assert!(said(".card .button { padding: 4px; }").is_empty());
+}
+
+/// A composer's own are written to win over what it composes from its `@compose` on.
+#[test]
+fn a_rule_outside_a_composed_class_is_said() {
+    let said = |cta: &str| unkept(&[("a.ccss", &format!(".button {{ margin: 0; }} .button:hover {{ color: red; }}\n{cta}"))], &[]);
+    assert_eq!(said(".cta { @compose { button; } &:hover { color: blue; } }").len(), 1);
+    assert!(said(".cta { &:hover { color: blue; } @compose { button; } }").is_empty());
+    assert!(said(".cta { @compose { button; } color: blue; }").is_empty());
 }

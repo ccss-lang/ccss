@@ -1447,6 +1447,7 @@ fn run_build(
         let ts_import_paths: Vec<String> =
             origins.iter().map(|o| relative_specifier(Path::new(input_path), o)).collect();
         let mut warnings = build.warnings.get(&key).cloned().unwrap_or_default();
+        warnings.extend(build.imports.uses.warnings.get(&key).into_iter().flatten().cloned());
         let result = emit_resolved(
             input_path,
             source_of.get(key.as_path()).copied(),
@@ -1713,6 +1714,7 @@ fn daemon_build(
         let ts_import_paths: Vec<String> =
             origins.iter().map(|o| relative_specifier(&f, o)).collect();
         let mut warnings = project.warnings(&f).to_vec();
+        warnings.extend(build.imports.uses.warnings.get(&f).into_iter().flatten().cloned());
         let result = emit_resolved(
             input,
             project.source(&f),

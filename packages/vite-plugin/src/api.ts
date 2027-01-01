@@ -11,7 +11,7 @@ import { configureParts, type Parts } from "./parts.js"
 export function pluginApi(parts: Parts): CCSSPluginApi {
   return {
     generateTypes: (root = process.cwd()) => generateTypes(parts, root),
-    check: (root = process.cwd()) => check(parts, root),
+    check: (root = process.cwd(), find) => check(parts, root, find),
   }
 }
 
@@ -40,7 +40,7 @@ async function generateTypes(parts: Parts, root: string): Promise<void> {
 }
 
 /** See {@link CCSSPluginApi.check}. */
-async function check(parts: Parts, root: string): Promise<Checked> {
+async function check(parts: Parts, root: string, find?: (source: string, from: string) => Promise<string | undefined>): Promise<Checked> {
   const { project, compiler, sync, themes, tailwind, order } = parts
   configureParts(parts, buildConfig(root))
   compiler.check()
@@ -48,7 +48,7 @@ async function check(parts: Parts, root: string): Promise<Checked> {
   project.cacheDir = resolve(project.cacheDir, "check")
 
   const files = project.files()
-  const checked: Checked = { files: files.length, errors: [], warnings: [], outOfDate: [] }
+  const checked: Checked = { files: files.length, errors: [], warnings: [], misordered: [], outOfDate: [] }
   // A deleted file's declaration would let its imports typecheck.
   cleanStaleMirrorDts(project.typesDir, project.srcDir)
   // An error of the whole project (a class in two files) is every file's: it's said once.
@@ -75,6 +75,8 @@ async function check(parts: Parts, root: string): Promise<Checked> {
       return checked
     }
   }
+  if (find) order.resolveWith(async (source, from) => (await find(source, from)) ?? null)
+  await order.scan({})
   const results = await compiler.build(files, order.keys)
   for (const file of files) {
     const outcome = results.get(file)
@@ -84,6 +86,7 @@ async function check(parts: Parts, root: string): Promise<Checked> {
   for (const warnings of results.warnings?.values() ?? []) for (const w of warnings) say(checked.warnings, w)
   if (checked.errors.length) return checked
 
+  for (const { at, message } of order.unmet(results)) say(checked.misordered, `${resolve(project.root, at)}: ${message}`)
   themes.refresh()
   for (const error of themes.errors()) say(checked.errors, error)
   try {

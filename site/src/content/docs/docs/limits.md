@@ -15,7 +15,7 @@ description: What ccss doesn't do yet, and what differs from CSS.
   variants, nested rules or media queries is an error there.
 - **It doesn't order two `!important`s.** Where a class and one it composes both set a property with
   `!important`, the class written later in the file wins, wherever the `@compose` is. Between two files, it's
-  the one whose CSS loads last.
+  the one whose CSS loads last. ccss [warns](/docs/order/#important) of it.
 - **Composing a class from a reference sheet doesn't add the others in its selector.** For
   `.btn.btn-lg { … }`, composing `btn-lg` doesn't add `btn`: compose both, or put it on the element.
 
@@ -24,12 +24,13 @@ description: What ccss doesn't do yet, and what differs from CSS.
 It [wins over the component's own](/docs/order/#a-class-passed-to-a-component) where the Vite plugin can
 follow it from one to the other. It can't follow:
 
-- a class kept in state, a context or a store, or given by `cloneElement`
+- a class name stored in state, a context or a store, or given by `cloneElement`. State that picks a variant,
+  sets a data attribute or chooses between classes is fine
 - props split by Solid's `splitProps`
 - a component that isn't imported by name, such as Nuxt's auto-imports
 - any class with `"resolution": "scoped"`
 
-Two `!important`s aren't put in order either.
+Two `!important`s aren't put in order either, which is a [warning](/docs/order/#important).
 
 ## Differences from CSS
 

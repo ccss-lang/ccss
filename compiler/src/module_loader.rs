@@ -138,6 +138,9 @@ pub struct UsesKept {
     pub unmet: Vec<(String, String)>,
     /// Those met in the page that nothing orders.
     pub unordered: Vec<crate::uses::Unordered>,
+    /// Each file's warnings of declarations outside the order of the classes that meet
+    /// ([`crate::uses::unkept`]), each a diagnostic ([`crate::diag`]).
+    pub warnings: HashMap<PathBuf, Vec<String>>,
 }
 
 /// An imported file, resolved: its own components, in production and in dev, and those of the files
@@ -734,8 +737,9 @@ pub fn build_used<'a>(
             .map(|(_, s)| s.as_str())
     };
     let outside_from = combined.len();
+    let rest: Vec<(&Path, &PassThrough)> = passthrough.iter().map(|(path, pt)| (path.as_path(), pt)).collect();
     let (imports, file_origins) =
-        resolve_merged(&mut combined, &mut comp_file, &name_to_idx, &source_of, &|_| Some(references), uses)?;
+        resolve_merged(&mut combined, &mut comp_file, &name_to_idx, &source_of, &|_| Some(references), uses, &rest)?;
 
     Ok(GlobalBuild {
         combined,
@@ -811,7 +815,7 @@ pub(crate) fn duplicate_class_error(
 ///
 /// The outside classes the components compose are added at the end of `combined`, with their sheet
 /// in `comp_file` ([`crate::outside`]): from the reference sheets `references_of` gives for each
-/// component's file.
+/// component's file. `rest` is what each file holds beside its components.
 pub(crate) fn resolve_merged<'s, 'r>(
     combined: &mut Vec<lower::ResolvedComponent<'_>>,
     comp_file: &mut Vec<PathBuf>,
@@ -819,6 +823,7 @@ pub(crate) fn resolve_merged<'s, 'r>(
     source_of: &dyn Fn(&Path) -> Option<&'s str>,
     references_of: &dyn Fn(&Path) -> Option<&'r References>,
     uses: &Uses,
+    rest: &[(&Path, &PassThrough<'_>)],
 ) -> Result<(ResolvedImports, FileOrigins), Vec<String>> {
     // Each error is said in its component's file.
     let said = |found: Vec<(usize, lower::LowerError)>, comp_file: &[PathBuf]| {
@@ -866,6 +871,19 @@ pub(crate) fn resolve_merged<'s, 'r>(
         return Err(said(owners.into_iter().zip(found).collect(), comp_file));
     }
 
+    let mut warnings: HashMap<PathBuf, Vec<String>> = HashMap::new();
+    let mut unkept = crate::uses::unkept(combined, project, uses, rest);
+    unkept.sort_by_key(|(_, span, _)| span.start);
+    for (said, span, message) in unkept {
+        let file = match said {
+            crate::uses::Said::Component(i) => comp_file[i].as_path(),
+            crate::uses::Said::File(path) => path,
+        };
+        let Some(src) = source_of(file) else { continue };
+        let text = crate::diag::at_offset(&file.display().to_string(), src, span.start, &message);
+        warnings.entry(file.to_path_buf()).or_default().push(text);
+    }
+
     // Prod (atomic) registry: every component's scoped_name → its atom list.
     let crate::uses::Ranked { ranks, over, unmet, unordered } = crate::uses::rank(combined, uses);
     let name = |i: usize| combined[i].scoped_name.as_str();
@@ -873,6 +891,7 @@ pub(crate) fn resolve_merged<'s, 'r>(
         over: over.iter().map(|&(a, b)| (name(a).to_string(), name(b).to_string())).collect(),
         unmet: unmet.iter().map(|&(a, b)| (name(a).to_string(), name(b).to_string())).collect(),
         unordered,
+        warnings,
     };
     let winners: HashSet<Arc<str>> = over.iter().map(|&(a, _)| name(a).into()).collect();
     let composed = compose_copies(combined, &ranks, None, &winners, false, Build::Prod);

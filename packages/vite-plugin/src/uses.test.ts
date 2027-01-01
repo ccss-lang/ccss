@@ -330,7 +330,7 @@ import { tightStyles } from "./page.ccss"
 
   it("says where the app does it", async () => {
     const [use] = await app({ "A.tsx": `import { aStyles, bStyles } from "./x.ccss"\n\nexport const A = () => <i className={cx(aStyles, bStyles)} />` }).uses()
-    expect(use.at).toBe("A.tsx:3")
+    expect(use.at).toMatch(/^A\.tsx:3:\d+$/)
   })
 
   it("tells an edit that changes what meets from one that doesn't", async () => {

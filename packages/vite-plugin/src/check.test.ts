@@ -52,6 +52,41 @@ describe("api.check (real compiler)", () => {
     expect((await check(twice)).errors).toHaveLength(1)
   })
 
+  maybe("says where two classes are put together in an order the build can't keep", async () => {
+    const list = (a: string, b: string) =>
+      `import { aStyles } from "./a.ccss"\nimport { bStyles } from "./b.ccss"\ndocument.body.className = \`\${${a}} \${${b}}\`\n`
+    const dir = project({
+      "src/a.ccss": ".a { padding: 4px; display: flex; }\n",
+      "src/b.ccss": ".b { padding: 8px; display: flex; }\n",
+      "src/one.ts": list("aStyles", "bStyles"),
+      "src/two.ts": list("bStyles", "aStyles"),
+    })
+    const { errors, misordered } = await check(dir)
+    expect(errors).toEqual([])
+    expect(places(dir, misordered)).toEqual(["one.ts:3"])
+    expect(misordered[0].message).toMatch(/^bStyles can't win over aStyles here: src\/two\.ts:3:\d+ puts them the other way round\. /)
+    // Where the two set nothing to different values, either order is right.
+    writeFileSync(join(dir, "src/b.ccss"), ".b { margin: 0; display: flex; }\n")
+    expect((await check(dir)).misordered).toEqual([])
+    writeFileSync(join(dir, "src/b.ccss"), ".b { padding: 8px; }\n")
+    writeFileSync(join(dir, "src/two.ts"), list("aStyles", "bStyles"))
+    expect((await check(dir)).misordered).toEqual([])
+  })
+
+  maybe("follows a class to a component imported by an alias, given what finds its file", async () => {
+    const dir = project({
+      "src/a.ccss": ".a { padding: 4px; }\n",
+      "src/b.ccss": ".b { padding: 8px; }\n",
+      "src/B.tsx": 'import { bStyles } from "./b.ccss"\nexport const B = ({ className }) => <b className={`${bStyles} ${className}`} />\n',
+      "src/one.tsx": 'import { aStyles } from "./a.ccss"\nimport { B } from "#ui/B"\nexport const One = () => <B className={aStyles} />\n',
+      "src/two.ts": 'import { aStyles } from "./a.ccss"\nimport { bStyles } from "./b.ccss"\ndocument.body.className = `${aStyles} ${bStyles}`\n',
+    })
+    const find = async (source: string) => (source === "#ui/B" ? join(dir, "src/B.tsx") : undefined)
+    const { misordered } = await (ccss({ binary: realBinary }) as any).api.check(dir, find)
+    expect(places(dir, misordered)).toEqual(["two.ts:3"])
+    expect((await check(dir)).misordered).toEqual([])
+  })
+
   maybe("says which theme files are out of date, and leaves them as they are", async () => {
     const theme = "@palette[light] {\n  --mine: 1px;\n}\n"
     const dir = project({
@@ -59,7 +94,7 @@ describe("api.check (real compiler)", () => {
       "src/a.ccss": ".a { @inject { color; } }\n",
       "src/theme.ccss": theme,
     })
-    expect(await check(dir)).toEqual({ files: 2, errors: [], warnings: [], outOfDate: [join(dir, "src/theme.ccss")] })
+    expect(await check(dir)).toEqual({ files: 2, errors: [], warnings: [], misordered: [], outOfDate: [join(dir, "src/theme.ccss")] })
     expect(readFileSync(join(dir, "src/theme.ccss"), "utf-8")).toBe(theme)
     // Once a sync has written it, there's nothing to say.
     await (ccss({ binary: realBinary }) as any).api.generateTypes(dir)
@@ -100,6 +135,7 @@ describe("api.check (real compiler)", () => {
       files: 0,
       errors: [{ message: `no .ccss files under ${join(dir, "src")}` }],
       warnings: [],
+      misordered: [],
       outOfDate: [],
     })
   })

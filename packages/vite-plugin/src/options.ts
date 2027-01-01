@@ -113,8 +113,11 @@ export interface CCSSPluginApi {
    * Compile every `.ccss` file and return all that's wrong, where {@link generateTypes} stops at
    * the first file that fails, and the theme files theme sync would rewrite, which it leaves as
    * they are. Writes the declarations of the files that compile. For the `ccss-check` bin.
+   *
+   * `find` gives the file of an import that isn't a relative path, as the app's bundler does. Without
+   * it, a class or a component imported by one is unknown, and its order isn't checked.
    */
-  check(root?: string): Promise<Checked>
+  check(root?: string, find?: (source: string, from: string) => Promise<string | undefined>): Promise<Checked>
 }
 
 /** What {@link CCSSPluginApi.check} found. */
@@ -123,6 +126,8 @@ export interface Checked {
   files: number
   errors: Problem[]
   warnings: Problem[]
+  /** Where the app puts two classes in an order the build can't keep; not looked for when there are errors. */
+  misordered: Problem[]
   /** The theme files theme sync would rewrite; not looked for when there are errors. */
   outOfDate: string[]
 }

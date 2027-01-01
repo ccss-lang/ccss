@@ -119,12 +119,28 @@ An order that can't be kept is reported, not left to the browser:
   class writes `&:focus` after `&[data-error]` and one of its variants writes them the other way round, and
   each pair sets one property differently, that's an error. It names both places and says what to write.
 - **Two classes put together in both orders.** If one place in your code lists `a` before `b` and another
-  lists `b` before `a`, only one can be kept. The build says which it didn't keep.
+  lists `b` before `a`, only one can be kept. A build warns of the one it didn't keep, and
+  [`ccss-check`](/docs/command-line/#check-a-project) fails on it. Put them in the same order in both places,
+  or, in one of them, use a class that composes the two. Where both orders look the same, as when the two
+  set a property to the same value, there's nothing to report.
 - **Two classes that nothing orders.** In dev, when two classes on one element of the open page set the
   same property and nothing in your code orders them, the dev server warns and names them.
+- **A class's rule written outside it.** `.button:hover { … }` at the top of a file comes after every
+  class, so it would win over a `&:hover` in a class passed to the button. That's a warning, and so is a
+  `.button` in a top-level `@media`. Write them in `.button`.
+- **Two `!important`s.** When two classes that meet on an element both set a property with `!important`,
+  that's a warning too ([`!important`](#important)).
 - **A layer of your own.** Any `@layer` but the app's is an error ([Layers](#layers)).
 
 The cases that aren't ordered or checked are in [Limits](/docs/limits/).
+
+## `!important`
+
+Never use `!important` to make one class beat another. Write the winner later instead. Keep it for styles
+ccss doesn't control, such as inline styles set by a script.
+
+ccss doesn't put two `!important`s in order: between two classes, the one whose CSS loads last wins. It warns
+where two meet.
 
 ## Layers
 
