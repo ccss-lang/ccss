@@ -41,6 +41,9 @@ while [ $# -gt 0 ]; do
 done
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/ccss-tarballs.XXXXXX")
+# Its real path, as npm and pnpm name it: on macOS, TMPDIR ends in a slash and is reached through
+# a link.
+WORK=$(cd "$WORK" && pwd -P)
 GUARD=
 cleanup() {
   [ -z "$GUARD" ] || kill "$GUARD" 2>/dev/null || true
