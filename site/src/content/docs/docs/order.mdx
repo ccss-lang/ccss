@@ -5,6 +5,12 @@ description: Which declaration wins, and how ccss sits beside other CSS.
 
 import { Tabs, TabItem } from "@astrojs/starlight/components"
 
+In CSS, the more specific of two declarations wins, and of two equally specific ones, the later. Which one
+is later depends on how your files are loaded and bundled, and that's where a growing project's styles go
+wrong. ccss keeps CSS's rule and settles the second half: what comes later is what you wrote later, in a
+class, in a `@compose` and in a list of classes. The compiler works this out for the whole project and
+writes the CSS in that order, so nothing is merged in the browser.
+
 ## Inside a class
 
 A class reads top to bottom, as a stylesheet does. The more specific of two declarations wins, and of two
@@ -104,6 +110,21 @@ The Vite plugin reads your components to find which classes meet on an element, 
 order. This happens at compile time, not in the browser. A class it [can't
 follow](/docs/limits/#a-class-passed-to-a-component) has no set order, and the dev server warns when it sees
 one on the page.
+
+## What the compiler checks
+
+An order that can't be kept is reported, not left to the browser:
+
+- **Two states ordered both ways.** A class has one order of its [states](/docs/selectors/#states). If the
+  class writes `&:focus` after `&[data-error]` and one of its variants writes them the other way round, and
+  each pair sets one property differently, that's an error. It names both places and says what to write.
+- **Two classes put together in both orders.** If one place in your code lists `a` before `b` and another
+  lists `b` before `a`, only one can be kept. The build says which it didn't keep.
+- **Two classes that nothing orders.** In dev, when two classes on one element of the open page set the
+  same property and nothing in your code orders them, the dev server warns and names them.
+- **A layer of your own.** Any `@layer` but the app's is an error ([Layers](#layers)).
+
+The cases that aren't ordered or checked are in [Limits](/docs/limits/).
 
 ## Layers
 

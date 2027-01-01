@@ -1,9 +1,44 @@
 # ccss
 
-ccss compiles `.ccss` files, CSS with variants, composition and themes, into plain CSS and a typed
+ccss is CSS in which the order of the cascade is written in the source and checked by the compiler.
+A class is built from other classes, and it draws what it would draw had their declarations been
+written in it, at the place that names them:
+
+```css
+.surface {
+  padding: 1rem;
+  background: white;
+}
+
+.card {
+  padding: 0.5rem;
+  @compose { surface; } // wins over the padding above
+  background: whitesmoke; // wins over surface's background
+}
+```
+
+`.card` has `1rem` of padding and a `whitesmoke` background, whichever file `.surface` is in and
+whichever stylesheet the browser loads first. A class passed to a component is ordered the same
+way: it counts after the component's own, as if written after it.
+
+The cascade is the part of CSS that is hardest to keep right as a project grows: which of two
+declarations wins depends on their specificity and then on the order of the rules, across files
+and the stylesheets they're bundled into. Most ways of writing CSS in modules work around it:
+names are scoped so that rules don't meet, every rule is kept at one specificity, or class lists
+are merged as the app runs. ccss keeps the cascade as CSS defines it, the more specific
+declaration first and then the later one, and makes "later" a fact of the source. The compiler
+works the order out over the whole project and writes the CSS in it, so nothing is merged as the
+app runs. It also reports an order that can't be kept: a class whose blocks order two states both
+ways is an error, the build names two classes that the app puts together in both orders, and the
+dev server warns of two classes on one element that nothing orders. [Order](#order) has the rules,
+and [Limits](#limits) the cases that aren't ordered.
+
+ccss compiles `.ccss` files, CSS with composition, variants and themes, into plain CSS and a typed
 TypeScript module per file. A Vite plugin compiles them as you import them: a class becomes an
 export, a string of class names, or, when the class has variants, a function of them whose
-arguments TypeScript checks.
+arguments TypeScript checks. A production build splits the classes into atomic ones that
+components share, and merges those always used together: there, `.card` above is two classes, one
+for its background and one for the padding, which `.surface` has too.
 
 ccss is experimental. This is version 0.1.0, and the language, the output and the plugin's options
 can change from one release to the next.

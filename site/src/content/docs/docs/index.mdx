@@ -1,12 +1,14 @@
 ---
 title: What ccss is
-description: CSS with composition, variants and themes, compiled to plain CSS and typed TypeScript.
+description: CSS whose cascade order you write and the compiler checks, with composition, variants and themes, compiled to plain CSS and typed TypeScript.
 ---
 
 import { Tabs, TabItem } from "@astrojs/starlight/components"
 
-ccss is CSS with three additions: composition, variants and themes. You write `.ccss` files and
-import their classes from TypeScript.
+ccss is CSS where the order of the cascade is part of what you write, and the compiler checks it. You
+build a class from other classes, and it draws as if you had written their declarations in it, in that
+order. Composition, variants and themes are built on that. You write `.ccss` files and import their
+classes from TypeScript.
 
 ```ccss title="src/button.ccss"
 .button {
@@ -92,6 +94,10 @@ button.className = buttonStyles({ intent: "danger" })
 
 ## What you get
 
+- **One order, the one you wrote.** A class built with [`@compose`](/docs/composition/) draws as if the
+  other class's declarations were written in it, and a class passed to a component counts after the
+  component's own. The compiler settles this for the whole project, whichever stylesheet loads first, and
+  tells you when [two orders contradict](/docs/order/#what-the-compiler-checks).
 - **Classes you import.** Each class is an export of its file. A typo is a type error, and
   declaring one class in two files is a compile error.
 - **Plain CSS.** States, nesting, media queries, custom properties and cascade layers work as they do
