@@ -263,9 +263,8 @@ fn reading_a_reference_runs_nothing() {
 
 /// The language server reads the references of a project's `ccss.json` (its `var()` check and the
 /// warning it publishes on `ccss.json`), and starts no process doing it: the server has no child
-/// once it has published.
+/// once it has published, which only Linux's `/proc` shows.
 #[test]
-#[cfg(target_os = "linux")]
 fn the_language_server_reads_references_and_starts_no_process() {
     let dir = temp_dir("lsp");
     let src = dir.join("src");
@@ -288,7 +287,6 @@ fn the_language_server_reads_references_and_starts_no_process() {
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
-    let pid = child.id();
     let mut stdin = child.stdin.take().unwrap();
     let mut stdout = BufReader::new(child.stdout.take().unwrap());
     let mut send = |msg: Value| {
@@ -329,12 +327,15 @@ fn the_language_server_reads_references_and_starts_no_process() {
         }
     }
     // Still running: no process of its own, then or since.
-    let children = fs::read_dir(format!("/proc/{pid}/task"))
-        .unwrap()
-        .flatten()
-        .map(|task| fs::read_to_string(task.path().join("children")).unwrap_or_default())
-        .collect::<String>();
-    assert_eq!(children.trim(), "", "the language server started a process");
+    #[cfg(target_os = "linux")]
+    {
+        let children = fs::read_dir(format!("/proc/{}/task", child.id()))
+            .unwrap()
+            .flatten()
+            .map(|task| fs::read_to_string(task.path().join("children")).unwrap_or_default())
+            .collect::<String>();
+        assert_eq!(children.trim(), "", "the language server started a process");
+    }
 
     let said = |p: &Path| -> Vec<String> {
         published[&uri(p)].as_array().unwrap().iter().map(|d| d["message"].as_str().unwrap().to_string()).collect()
