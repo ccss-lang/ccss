@@ -23,9 +23,6 @@ platforms above. The plugin needs Node 20.19+ or 22.12+, and Vite 8 or later.
 
 ## Quick start
 
-> ccss isn't on npm yet. Until it is, pack its packages from this repository as tarballs
-> ([CONTRIBUTING.md](CONTRIBUTING.md#packing)) and install those files in place of the names below.
-
 The app in [`examples/vite`](examples/vite) is this quick start in full. `tools/tarball-check.sh`
 installs it from the packed packages, then builds it, serves it and typechecks it.
 

@@ -109,14 +109,6 @@ own runners, runs the Linux ones on glibc 2.17 and 2.34 in containers, packs eve
 runs the tarball check on each platform. Its tarballs are the run's artifacts: it publishes
 nothing.
 
-Neither workflow has run yet. Their Linux x64 steps have been run by hand, on an x86_64 laptop;
-until the workflows run, these are untested:
-
-- macOS, on x64 and on arm64: no binary has been built or run;
-- the Linux arm64 binary on arm64 hardware;
-- the Linux binaries on glibc 2.17 and 2.34, in the release workflow's containers;
-- the workflow files themselves.
-
 ## The contract
 
 A change to the compiler or the plugin is held to six lines. Each needs a corpus that isn't in
