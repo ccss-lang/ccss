@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest"
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { ccss, type Checked } from "./index.js"
 import { parseJsonc, typeChecks } from "./typecheck.js"
 
-/** A project in a folder of its own, with `files`. */
+/** A project in a folder of its own, with `files`. Its real path: macOS reaches the temporary folder through a link. */
 function project(files: Record<string, string>): string {
-  const dir = mkdtempSync(join(tmpdir(), "ccss-check-"))
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "ccss-check-")))
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, path)), { recursive: true })
     writeFileSync(join(dir, path), text)
