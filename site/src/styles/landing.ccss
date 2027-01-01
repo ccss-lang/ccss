@@ -67,6 +67,49 @@
   margin: 0 0 1.75rem;
 }
 
+// The install command, and the button that copies it: under the command where they don't fit in a row.
+.install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0.8rem 0.8rem 0.8rem 1rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  pre {
+    max-width: 100%;
+    margin: 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-stretch: 75%;
+    font-size: 0.8rem;
+    letter-spacing: -0.03em;
+    line-height: 1.8;
+  }
+
+  button {
+    /* As wide as "Copied", so the command doesn't move when it says so. */
+    min-width: 4.4rem;
+    padding: 0.3rem 0.6rem;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--text);
+    }
+  }
+}
+
 .cta-row {
   display: flex;
   flex-wrap: wrap;

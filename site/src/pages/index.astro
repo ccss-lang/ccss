@@ -15,6 +15,7 @@ import {
   wordmarkStyles,
   heroStyles,
   ledeStyles,
+  installStyles,
   ctaRowStyles,
   ctaStyles,
   heroNoteStyles,
@@ -92,6 +93,9 @@ const features = [
 ]
 
 const title = "ccss: CSS with composition, variants and themes built in"
+// The quick start's first step, for an app that has Vite and TypeScript.
+const install = "npm install @ccss-lang/runtime\nnpm install -D @ccss-lang/vite-plugin"
+
 const description = "Write your styles in CSS and import them as typed classes in React, Vue, Svelte or Solid."
 ---
 
@@ -131,6 +135,10 @@ const description = "Write your styles in CSS and import them as typed classes i
         <SentenceTiles sentences={sentences} />
         <div>
           <p class={ledeStyles}>CSS with composition, variants and themes built in</p>
+          <div class={installStyles}>
+            <pre set:text={install} />
+            <button type="button" aria-live="polite" data-copy={install}>Copy</button>
+          </div>
           <div class={ctaRowStyles}>
             <a class={ctaStyles({ kind: "primary" })} href="/docs/quick-start/">Installation</a>
             <a class={ctaStyles({ kind: "ghost" })} href="/docs/">Read the docs</a>
@@ -183,5 +191,14 @@ const description = "Write your styles in CSS and import them as typed classes i
         </a>
       </footer>
     </div>
+    <script>
+      for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
+        button.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(button.dataset.copy!)
+          button.textContent = "Copied"
+          setTimeout(() => (button.textContent = "Copy"), 2000)
+        })
+      }
+    </script>
   </body>
 </html>
