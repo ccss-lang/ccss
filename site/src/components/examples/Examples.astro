@@ -1,0 +1,158 @@
+---
+// The landing page's introduction: compose, variants, inject, then themes, each with what it draws. The
+// card, the buttons and the toast drawn are the .ccss files here, which are also the code shown.
+import { readFileSync } from "node:fs"
+import { Code } from "astro:components"
+import { ccssLanguage, codeTheme } from "../../styles/code-theme.js"
+import { codePanelStyles, codeLabelStyles, codeStyles, sectionTitleStyles, sectionLedeStyles } from "../../styles/landing.ccss"
+import ThemeDemo from "../ThemeDemo.astro"
+import FrameworkTabs from "./FrameworkTabs.astro"
+import { buttonStyles } from "./button.ccss"
+import { cardStyles } from "./card.ccss"
+import { segmentStyles } from "../theme-demo.ccss"
+import { toastStyles } from "./toast.ccss"
+import { stepStyles, stepCodeStyles, stepColumnStyles, drawnStyles, acrossStyles, choiceStyles, switchStyles, avatarStyles, personStyles } from "./examples.ccss"
+
+// The theme's own variables, so a block follows both the theme and light or dark.
+const siteCode = codeTheme("ccss-site", "light", {
+  background: "transparent",
+  text: "var(--text)",
+  comment: "var(--text-muted)",
+  punctuation: "var(--text-muted)",
+  keyword: "var(--code-keyword)",
+  class: "var(--code-class)",
+  variant: "var(--code-variant)",
+  option: "var(--code-option)",
+  value: "var(--code-value)",
+})
+
+// Read from the site's folder, where astro runs: `?raw` on a .ccss file gives its module, not its text.
+const source = (name: string) => readFileSync(`src/components/examples/${name}`, "utf8").trim()
+
+const themeSource = `@palette[light] {
+  --surface: #f6f6f6;
+  --text: #0d0d0d;
+}
+
+@palette[dark] {
+  --surface: #0d0d0d;
+  --text: #f2f2f2;
+}`
+
+// The toast's variables as the site's own theme files have them.
+const toastThemes = ["light", "dark"]
+  .map((variant) => {
+    const file = readFileSync(`src/styles/theme/palette-${variant}.ccss`, "utf8")
+    return `@palette[${variant}] {\n${file.match(/^  --toast-.*$/gm)!.join("\n")}\n}`
+  })
+  .join("\n\n")
+
+const applySource = `import { theme } from "virtual:ccss-themes"
+
+theme.apply("palette", "dark")`
+---
+
+<section class={stepStyles}>
+  <h2 class={sectionTitleStyles}>Compose</h2>
+  <p class={sectionLedeStyles}>
+    Build a class out of ones you already have. These five are Tailwind's. Classes you wrote compose the
+    same way, and ordinary CSS goes right beside them.
+  </p>
+  <div class={stepCodeStyles}>
+    <div class={codePanelStyles}>
+      <div class={codeLabelStyles}>card.ccss</div>
+      <Code code={source("card.ccss")} lang={ccssLanguage} theme={siteCode} class={codeStyles} />
+    </div>
+    <div class={drawnStyles} data-drawn>
+      <div class={cardStyles}>
+        <span class={avatarStyles} aria-hidden="true">AL</span>
+        <p class={personStyles}><strong>Ada Lovelace</strong><small>Wrote the first program</small></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class={stepStyles}>
+  <h2 class={sectionTitleStyles}>Variants</h2>
+  <p class={sectionLedeStyles}>
+    One class can have several looks, and a look can compose too. Import it as a function and pass the
+    look you want. Ask for one that doesn't exist, and your editor says so.
+  </p>
+  <div class={stepCodeStyles}>
+    <div class={codePanelStyles}>
+      <div class={codeLabelStyles}>button.ccss</div>
+      <Code code={source("button.ccss")} lang={ccssLanguage} theme={siteCode} class={codeStyles} />
+    </div>
+    <div class={stepColumnStyles}>
+      <div class={codePanelStyles}>
+        <FrameworkTabs theme={siteCode} />
+      </div>
+      <div class={drawnStyles} data-drawn>
+        <div class={choiceStyles}>
+          <button class={buttonStyles({ look: "solid" })} type="button">Save</button>
+          <code>look: "solid"</code>
+        </div>
+        <div class={choiceStyles}>
+          <button class={buttonStyles({ look: "outline" })} type="button">Cancel</button>
+          <code>look: "outline"</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class={stepStyles}>
+  <h2 class={sectionTitleStyles}>Inject</h2>
+  <p class={sectionLedeStyles}>
+    Manage <a href="/docs/theme-variables/">theme variables</a> with <code>@inject</code>. ccss sets each
+    property you list to a variable named after the class, such as <code>--toast-background</code>, and
+    keeps every palette in step.
+  </p>
+  <div class={stepCodeStyles}>
+    <div class={codePanelStyles}>
+      <div class={codeLabelStyles}>toast.ccss</div>
+      <Code code={source("toast.ccss")} lang={ccssLanguage} theme={siteCode} class={codeStyles} />
+    </div>
+    <div class={stepColumnStyles}>
+      <div class={codePanelStyles}>
+        <div class={codeLabelStyles}>theme.ccss</div>
+        <Code code={toastThemes} lang={ccssLanguage} theme={siteCode} class={codeStyles} />
+      </div>
+      <div class={drawnStyles} data-drawn>
+        <div class={toastStyles}>Invoice sent</div>
+        {/* ThemeDemo.astro's script runs these with its own. */}
+        <div class={switchStyles} role="group" aria-label="palette">
+          {
+            ["light", "dark"].map((variant) => (
+              <button class={segmentStyles} data-axis="palette" data-variant={variant} aria-pressed="false">
+                {variant}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class={stepStyles}>
+  <h2 class={sectionTitleStyles}>Themes</h2>
+  <p class={sectionLedeStyles}>
+    A theme is a named set of custom properties. The card and the buttons above
+    read <code>--surface</code> and <code>--text</code>, as all of this page does. Change the
+    page's theme here, and the card, the buttons and everything else change with it.
+  </p>
+  <div class={stepCodeStyles}>
+    <div class={codePanelStyles}>
+      <div class={codeLabelStyles}>theme.ccss</div>
+      <Code code={themeSource} lang={ccssLanguage} theme={siteCode} class={codeStyles} />
+    </div>
+    <div class={codePanelStyles}>
+      <div class={codeLabelStyles}>main.ts</div>
+      <Code code={applySource} lang="ts" theme={siteCode} class={codeStyles} />
+    </div>
+    <div class={acrossStyles}>
+      <ThemeDemo />
+    </div>
+  </div>
+</section>

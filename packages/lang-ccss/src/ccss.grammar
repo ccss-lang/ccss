@@ -1,0 +1,408 @@
+// CCSS grammar for Lezer. Forked from @lezer/css 1.3.8's css.grammar (MIT,
+// Marijn Haverbeke). CSS rules are kept verbatim where possible; the CCSS delta
+// is marked "CCSS:" and mirrors tree-sitter-ccss/grammar.js and the compiler's
+// pest grammar (compiler/src/ccss.pest). Node names follow tree-sitter-ccss so
+// highlight queries and styleTags stay in step.
+
+@precedence {
+  attribute @left,
+  structure @left,
+  call,
+  valueCompareOp,
+  valueOp @left
+}
+
+// CCSS: `//` line comments. The compiler takes one only after a `;`, `{` or `}`; one written
+// elsewhere is still read as a comment, for the compiler to report. In brackets it's text
+// (`bracketed`).
+@skip { whitespace | Comment | LineComment }
+
+// CCSS: ImportStatement lives only at the top level (its `;` is optional, which
+// inside a block would be ambiguous with the declaration separator).
+@top StyleSheet { (item | ImportStatement)* }
+
+@top Styles { blockContent }
+
+item {
+  RuleSet |
+  MediaStatement |
+  CharsetStatement |
+  NamespaceStatement |
+  KeyframesStatement |
+  SupportsStatement |
+  ScopeStatement |
+  FontFeatureStatement |
+  PropertyStatement |
+  LayerStatement |
+  // CCSS statements. Specialised at-keywords keep them clear of the generic
+  // AtRule; ThemeStatement is distinguished by the `[` after the keyword.
+  TokensStatement |
+  ThemeStatement |
+  VariantsStatement |
+  ComposeStatement |
+  InjectStatement |
+  AtRule
+}
+
+RuleSet {
+  selector ("," selector)* Block
+}
+
+// CCSS: `@import 'path'` with an optional `;`. CCSS imports
+// are a bare path (no layers or media queries), so the CSS ImportStatement is
+// cut down to that shape.
+ImportStatement {
+  atKw<"import"> ImportPath { StringLiteral } ";"?
+}
+
+// CCSS: `@constants { … }` and the axis-routed `@constants[axis] { … }`.
+// Because `constants` is a specialised token, `@constants[x]` can never be read
+// as a ThemeStatement with axis "constants".
+TokensStatement {
+  atKw<"constants"> ("[" ThemeAxis { identifier } "]")? Block
+}
+
+// CCSS: `@<axis>[<variant>] { … }`, e.g. `@palette[dark] { … }`. The tokenizer
+// lexes `@palette` as one AtKeyword, so the statement is AtKeyword `[` ident `]`.
+ThemeStatement {
+  ThemeAxis { AtKeyword } "[" ThemeVariant { identifier } "]" Block
+}
+
+// CCSS: @variants { axis { option { … } } @compound { … } }
+VariantsStatement { atKw<"variants"> VariantsBlock }
+
+VariantsBlock { "{" (VariantBlock | CompoundStatement)* "}" }
+
+VariantBlock { VariantName { identifier } VariantOptionList }
+
+VariantOptionList { "{" (VariantOption | CompoundStatement)* "}" }
+
+VariantOption { VariantOptionName { identifier } Block }
+
+CompoundStatement { atKw<"compound"> CompoundBlock }
+
+CompoundBlock { "{" CompoundOption* "}" }
+
+CompoundOption { CompoundVariantKey ("," CompoundVariantKey)* Block }
+
+CompoundVariantKey { VariantName { identifier } "[" VariantOptionName { identifier } "]" }
+
+// CCSS: @inject { color; background; } — bare property names.
+InjectStatement { atKw<"inject"> InjectBlock }
+
+// The last item may leave out its `;`, as a CSS block's last declaration may.
+InjectBlock { "{" InjectItem* lastInjectItem? "}" }
+
+InjectItem { InjectProperty ";" }
+
+lastInjectItem[@name=InjectItem] { InjectProperty }
+
+InjectProperty { identifier }
+
+// CCSS: @compose { token; token; }. A token is any run of characters other
+// than whitespace, `;`, `{` and `}`, up to a `/*` (`hover:bg-red-500`,
+// `w-[12px]`), which the CSS tokenizer would shred, so it has its own.
+ComposeStatement { atKw<"compose"> ComposeBlock }
+
+// Each item but the last is followed by its `;`; the last may leave it out, as a CSS block's last
+// declaration may.
+ComposeBlock { "{" (ComposeItem ";")* ComposeItem? "}" }
+
+ComposeItem { ComposeToken }
+
+MediaStatement {
+  atKw<"media"> commaSep<query> Block
+}
+
+CharsetStatement {
+  atKw<"charset"> value ";"
+}
+
+NamespaceStatement {
+  atKw<"namespace">
+  NamespaceName { identifier }?
+  (StringLiteral | CallLiteral) ";"
+}
+
+KeyframesStatement {
+  atKw<"keyframes">
+  KeyframeName { identifier | StringLiteral }
+  KeyframeList
+}
+
+KeyframeSelector {
+  KeyframeRangeName { identifier } NumberLiteral? |
+  NumberLiteral
+}
+
+KeyframeList {
+  "{" (KeyframeSelector ("," KeyframeSelector)* Block)* "}"
+}
+
+SupportsStatement {
+  atKw<"supports"> query Block
+}
+
+ScopeStatement {
+  atKw<"scope">
+  ParenthesizedSelector?
+  (@extend[@name=to]<identifier, "to"> ParenthesizedSelector)?
+  Block
+}
+
+FontFeatureStatement {
+  atKw<"font-feature-values">
+  FontName { identifier+ }
+  Block
+}
+
+// CCSS: `@property --x { … }`, and its statement form, `@property --x <length>: 0px;`: a type and an
+// initial value, each optional.
+PropertyStatement {
+  atKw<"property"> VariableName ("," VariableName)*
+  (Block | PropertyType? (":" (value (","? value)*)?)? ";")
+}
+
+// CCSS: `@layer base { … }`; a layer's name may have dots, which a query can't.
+LayerStatement {
+  atKw<"layer"> commaSep<LayerName { identifier ("." identifier)* }> (";" | Block)
+}
+
+AtRule { AtKeyword (query (","? query)*)? (";" | Block) }
+
+Block[@dynamicPrecedence=1] { "{" blockContent "}" }
+
+blockContent { ~item item* (Declaration (";" ~item item* Declaration?)*)? }
+
+selector {
+  UniversalSelector |
+  TagSelector { ~item TagName { identifier ~item } } |
+  NamespacedTagSelector { ~item (NamespaceName { identifier } | UniversalSelector)? "|" TagName { identifier ~item } } |
+  NestingSelector |
+  ClassSelector { selector? !attribute "." ClassName { identifier } } |
+  PseudoClassSelector {
+    selector? !attribute (":" | "::") (
+      PseudoClassName { identifier } |
+      pseudoClassWithArg ArgList<value+> |
+      PseudoClassName { callee } ArgList<selector>)
+  } |
+  IdSelector { selector? !attribute IdName { hashName | hashNameColor } } |
+  AttributeSelector {
+    selector? !attribute "["
+    (AttributeName { identifier } |
+     NamespacedAttribute { (NamespaceName { identifier } | UniversalSelector)? "|" AttributeName { identifier } })
+    (MatchOp doubleSlash? value MatchFlag?)? "]"
+  } |
+  ChildSelector { selector? !structure ChildOp selector } |
+  DescendantSelector { selector !structure descendantOp selector } |
+  SiblingSelector { selector? !structure SiblingOp selector }
+}
+
+pseudoClassWithArg {
+  @specialize[@name=PseudoClassName]<callee, "lang" | "nth-child" | "nth-last-child" | "nth-of-type" | "nth-last-of-type" | "nth-of-type" | "dir" | "host-context">
+}
+
+NumberLiteral {
+  numberLiteralInner Unit?
+}
+
+ArgList<content> { "(" commaSep<content> ")" }
+
+Declaration {
+  (PropertyName { identifier ~item } | VariableName)
+  ":" (value (","? value)*)? Important?
+}
+
+query {
+  KeywordQuery { queryIdentifier } |
+  FeatureQuery { "(" FeatureName ":" value+ ")" } |
+  BinaryQuery { query !valueOp @specialize[@name=LogicOp]<queryIdentifier, "or" | "and"> query } |
+  ComparisonQuery {
+    "("
+    (queryValue | FeatureName) !valueCompareOp CompareOp (queryValue | FeatureName)
+    (!valueCompareOp CompareOp (queryValue | FeatureName))?
+    ")"
+  } |
+  UnaryQuery { @specialize[@name=UnaryQueryOp]<queryIdentifier, "not" | "only"> query } |
+  ParenthesizedQuery { "(" query ")" } |
+  SelectorQuery { queryCalleeKw<"selector"> ParenthesizedSelector } |
+  StyleQuery { queryCalleeKw<"style"> "(" styleQuery ")" } |
+  CallQuery |
+  PseudoQuery { (":" | "::") queryIdentifier }
+}
+
+CallQuery { QueryCallee ArgList<PropertyName { queryIdentifier } ":" value+ | query> }
+
+booleanQuery<inner> {
+  inner |
+  UnaryQuery { @specialize[@name=UnaryQueryOp]<queryIdentifier, "not" | "only"> inner } |
+  BinaryQuery { inner !valueOp @specialize[@name=LogicOp]<queryIdentifier, "or" | "and"> inner }
+}
+
+styleQuery {
+  booleanQuery<ParenthesedQuery { "(" styleQuery ")" } | CallQuery> |
+  StyleFeature { PropertyName { queryIdentifier } (":" value+)? } |
+  StyleRange {
+    (queryValue | FeatureName | CallQuery) !valueCompareOp CompareOp (queryValue | FeatureName | CallQuery)
+    (!valueCompareOp CompareOp (queryValue | FeatureName | CallQuery))?
+  }
+}
+
+ParenthesizedSelector { "(" selector ")" }
+
+FeatureName { queryIdentifier }
+
+value {
+  VariableName |
+  ValueName { identifier } |
+  ParenthesizedValue { "(" bracketed* ")" } |
+  BracketedValue { "[" bracketed* "]" } |
+  BracedValue { "{" token* "}" } |
+  ColorLiteral { hashNameColor } |
+  NumberLiteral |
+  StringLiteral |
+  BinaryExpression { value !valueOp BinOp value } |
+  CallExpression |
+  IfExpression |
+  CallLiteral
+}
+
+token {
+  value |
+  AtKeyword |
+  ";" | "." | ":"
+}
+
+// CCSS: in brackets a `//` is no comment (`[a//b]`).
+bracketed { token | doubleSlash }
+
+queryValue {
+  queryVariableName |
+  ColorLiteral { hashNameColor } |
+  NumberLiteral |
+  StringLiteral
+}
+
+IfExpression {
+  @specialize[@name=if]<callee, "if"> ArgList {
+    "(" (IfBranch ";")* IfBranch ";"? ")"
+  }
+}
+
+IfBranch { query ":" value }
+
+CallLiteral {
+  @specialize[@name=CallTag]<callee, "url" | "url-prefix" | "domain" | "regexp">
+  "(" (ParenthesizedContent | StringLiteral)? ")"
+}
+
+CallExpression {
+  (Callee { callee } | VariableName) !call ArgList<value+>
+}
+
+@skip {} {
+  Comment[isolate] { "/*" (commentContent | commentLineBreak)* commentEnd }
+}
+
+@local tokens {
+  commentEnd { "*/" | @eof }
+  commentLineBreak { "\n" }
+  @else commentContent
+}
+
+commaSep<value> { "" | value ("," value?)* }
+
+queryCalleeKw<name> { @specialize[@name={name}]<QueryCallee, name> }
+
+atKw<name> { @specialize[@name={name}]<AtKeyword, "@" name> }
+
+Important { "!" "important" }
+
+@external tokens descendant from "./tokens.js" {
+  descendantOp
+}
+
+// Before the tokens below, so that where one of these fits it's read before `LineComment`.
+@external tokens slashes from "./tokens.js" {
+  doubleSlash
+}
+
+@external tokens composeTokens from "./tokens.js" {
+  ComposeToken
+}
+
+@external tokens unitToken from "./tokens.js" {
+  Unit
+}
+
+@external tokens identifiers from "./tokens.js" {
+  identifier,
+  callee,
+  VariableName
+}
+
+@external tokens queryIdentifiers from "./tokens.js" {
+  @conflict { identifier, VariableName, callee }
+  queryIdentifier,
+  queryVariableName[@name=VariableName],
+  QueryCallee
+}
+
+@tokens {
+  UniversalSelector { "*" }
+
+  NestingSelector { "&" }
+
+  AtKeyword { "@" "-"? @asciiLetter (@asciiLetter | @digit | "-")* }
+
+  MatchOp { $[~^|*$]? "=" }
+
+  ChildOp { ">" ">"? }
+
+  CompareOp { $[<>] "="? | "=" }
+
+  SiblingOp { "~" | "+" }
+
+  BinOp { $[+\-*/] }
+
+  MatchFlag { $[SsIi] }
+
+  whitespace { @whitespace+ }
+
+  // CCSS
+  LineComment[isolate] { "//" ![\n]* }
+
+  // CCSS: `<length>`, `<color>#`, `type(<length> | auto)`
+  PropertyType {
+    "<" (@asciiLetter | "-")+ ">" $[+#]? |
+    $[tT] $[yY] $[pP] $[eE] "(" ![(){};]* ")"
+  }
+
+  ParenthesizedContent { !['")] ![)]+ }
+
+  @precedence { whitespace, ParenthesizedContent, "/*", LineComment }
+
+  @precedence { LineComment, BinOp }
+
+  hashName { "#" ($[-_a-zA-Z0-9\u{a1}-\u{10ffff}] | "\\" ![\n])+ }
+
+  numberLiteralInner { ("+" | "-")? (@digit+ ("." @digit*)? | "." @digit+) (("e" | "E") ("+" | "-")? @digit+)? }
+
+  @precedence { numberLiteralInner, BinOp, SiblingOp }
+
+  @precedence { numberLiteralInner, "." }
+
+  StringLiteral[isolate] { "\"" (!["\n\\] | "\\" _)* "\"" | "'" (!['\n\\] | "\\" _)* "'" }
+
+  "."
+
+  ":" "::" ";" ","
+
+  "(" ")" "[" "]" "{" "}"
+}
+
+@external specialize {hashName} hashColor from "./tokens.js" { hashNameColor }
+
+@external propSource ccssHighlighting from "./highlight.js"
+
+@detectDelim

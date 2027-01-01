@@ -1,0 +1,21 @@
+# CCSS in Helix. Setup is in ../README.md.
+
+[language-server.ccss]
+command = "ccss" # on PATH, or a path to it
+args = ["--lsp"]
+
+[[language]]
+name = "ccss"
+scope = "source.ccss"
+injection-regex = "^ccss$"
+file-types = ["ccss"]
+roots = ["ccss.json"]
+comment-tokens = "//"
+block-comment-tokens = { start = "/*", end = "*/" }
+indent = { tab-width = 2, unit = "  " }
+language-servers = ["ccss"]
+
+# The commit is the last to change the grammar: the queries here name its nodes.
+[[grammar]]
+name = "ccss"
+source = { git = "https://github.com/ccss-lang/ccss", rev = "main", subpath = "tree-sitter-ccss" }

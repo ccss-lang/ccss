@@ -1,0 +1,17 @@
+/* Spacing: how far content sits in from its container's edge, and how its corners follow the
+   container's. With ratio nesting, a nested corner is the container's times the ratio; with
+   concentric nesting, it is what's left of the container's radius after the inset.
+
+     --card-padding    the least a card's content is inset from its edge
+     --row-padding     the least a row's content is inset from its edge
+     --row-gap         between rows
+     --corner-nesting  ratio | concentric
+     --corner-ratio    a nested corner's radius for its container's, with ratio nesting */
+
+@spacing[default] {
+  --card-padding: 16px;
+  --row-padding: 16px;
+  --row-gap: 8px;
+  --corner-nesting: ratio;
+  --corner-ratio: 0.618;
+}

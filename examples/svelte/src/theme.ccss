@@ -1,0 +1,13 @@
+// A theme axis, `palette`, with two variants. Each block sets custom properties on
+// :root[data-theme-palette="<variant>"]; the app picks one with `theme.apply`.
+@palette[light] {
+  --surface: #ffffff;
+  --text: #1d1d1f;
+  --accent: #2557d6;
+}
+
+@palette[dark] {
+  --surface: #1d1d1f;
+  --text: #f5f5f7;
+  --accent: #7aa2ff;
+}

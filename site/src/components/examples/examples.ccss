@@ -1,0 +1,105 @@
+// The landing page's four steps: what one is about, its code, and what that code draws.
+
+.step {
+  margin: 5rem 0;
+
+  &:first-of-type {
+    margin-top: 2.5rem;
+  }
+}
+
+.step-code {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+
+  @media (max-width: 48rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.drawn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 3rem;
+  padding: 2rem 1.5rem;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+// Code and, in the rest of the height beside it, what it draws.
+.step-column {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+// Under both columns of code.
+.across {
+  grid-column: 1 / -1;
+}
+
+.choice {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+
+  code {
+    font-family: var(--font-mono);
+    font-stretch: 87.5%;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+}
+
+// The theme demo's light and dark, on a stage of the color its own track has.
+.switch {
+  @compose {
+    segmented;
+  }
+
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-stretch: 87.5%;
+  font-size: 0.75rem;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: calc(5px * var(--corners));
+  background: var(--text);
+  color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.person {
+  margin: 0;
+  line-height: 1.4;
+
+  small {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+}
+
+// A button in an app with Tailwind has Tailwind's reset, which this site doesn't load.
+@layer base {
+  [data-drawn] button {
+    border: 0 solid;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+}

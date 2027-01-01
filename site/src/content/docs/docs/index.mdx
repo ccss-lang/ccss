@@ -1,0 +1,119 @@
+---
+title: What ccss is
+description: CSS with composition, variants and themes, compiled to plain CSS and typed TypeScript.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components"
+
+ccss is CSS with three additions: composition, variants and themes. You write `.ccss` files and
+import their classes from TypeScript.
+
+```ccss title="src/button.ccss"
+.button {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+
+  @variants {
+    intent {
+      primary { background: #2557d6; color: white; }
+      danger { background: #c62828; color: white; }
+    }
+  }
+}
+```
+
+<Tabs syncKey="framework">
+  <TabItem label="React">
+
+```tsx title="src/Delete.tsx"
+import { buttonStyles } from "./button.ccss"
+
+export const Delete = () => (
+  <button className={buttonStyles({ intent: "danger" })}>
+    Delete
+  </button>
+)
+```
+
+  </TabItem>
+  <TabItem label="Vue">
+
+```vue title="src/Delete.vue"
+<script setup lang="ts">
+import { buttonStyles } from "./button.ccss"
+</script>
+
+<template>
+  <button :class="buttonStyles({ intent: 'danger' })">
+    Delete
+  </button>
+</template>
+```
+
+  </TabItem>
+  <TabItem label="Svelte">
+
+```svelte title="src/Delete.svelte"
+<script lang="ts">
+  import { buttonStyles } from "./button.ccss"
+</script>
+
+<button class={buttonStyles({ intent: "danger" })}>
+  Delete
+</button>
+```
+
+  </TabItem>
+  <TabItem label="Solid">
+
+```tsx title="src/Delete.tsx"
+import { buttonStyles } from "./button.ccss"
+
+export const Delete = () => (
+  <button class={buttonStyles({ intent: "danger" })}>
+    Delete
+  </button>
+)
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+```ts title="src/main.ts"
+import { buttonStyles } from "./button.ccss"
+
+button.className = buttonStyles({ intent: "danger" })
+```
+
+  </TabItem>
+</Tabs>
+
+`buttonStyles({ intent: "loud" })` is a type error, because `intent` is `"primary" | "danger"`.
+
+## What you get
+
+- **Classes you import.** Each class is an export of its file. A typo is a type error, and
+  declaring one class in two files is a compile error.
+- **Plain CSS.** States, nesting, media queries, custom properties and cascade layers work as they do
+  in CSS.
+- **Zero-runtime by default.** A class with no variants is a string. Variants add 0.4 KB of runtime,
+  gzipped, and theme switching 0.9 KB, only where you use them.
+- **Themes.** Sets of custom properties, such as a light and a dark palette, switched while the page
+  runs, and applied [from the first frame](/docs/themes/#the-first-frame).
+- **Atomic classes, grouped by use.** A production build splits your styles into atomic classes, merges
+  the ones always used together and shortens their names: more than 10% smaller gzipped than one class
+  per component, on [an application of 213 files](/docs/numbers/).
+- **Your editor.** Completion, errors, rename and formatting come from [one language
+  server](/docs/editors/).
+
+## What it needs
+
+- Vite 8 or later, and Node 20.19+ or 22.12+.
+- Linux on x64 or arm64, with glibc 2.17 or later. The arm64 compiler hasn't been run on arm64
+  hardware yet. macOS is next. Windows and Alpine Linux aren't supported.
+
+ccss is experimental. The language, the output and the plugin's options can change from one release to
+the next.
+
+Start with the [quick start](/docs/quick-start/), or see it in [React, Vue, Svelte, Solid or
+Astro](/docs/frameworks/).

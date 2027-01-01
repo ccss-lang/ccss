@@ -1,0 +1,177 @@
+// Every CCSS construct in one file.
+@import './tokens.ccss';
+@import "./legacy.ccss"
+@import 'no-semicolon.ccss'
+
+@constants {
+  --radius-sm: 2px;
+}
+
+@constants[spacing] {
+  /* constants */
+  --switch-padding: 0 var(--spacing-5);
+  --list-view-padding: 0 var(--spacing-4) var(--spacing-4) var(--spacing-4);
+}
+
+@palette[cobalt-dark] {
+  --color-bg: #111;
+  --color-text: oklch(95% 0.02 90);
+}
+
+@typography[regular] {
+  --font-weight-semibold: 600;
+  --font-family: 'Inter', system-ui, sans-serif;
+}
+
+@motion[reduced] {
+  --transition-duration: 0ms;
+}
+
+@keyframes pulse {
+  from { opacity: 0; }
+  2.5% { opacity: 0.1; }
+  50%, 75% { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
+@layer base {
+  .reset {
+    margin: 0;
+  }
+}
+
+html {
+  font-size: 16px;
+}
+
+.button {
+  @compose {
+    material-base;
+    focus-ring-logic;
+    hover:bg-red-500;
+    w-[12px];
+    data-[selected=true]:bg-blue-500;
+    /* a comment between tokens */
+    px-4; // trailing comment
+  }
+
+  @inject {
+    color;
+    background;
+    border-radius;
+  }
+
+  border: 1px solid #000;
+  border-radius: 4px;
+  font-size: 1rem;
+  background: var(--bg-primary);
+  color: #dfdfdf;
+  //outline: 1px solid color-mix(in srgb, var(--color-special) 45%, transparent);
+  grid-area: 1 / 2 / 3 / 4;
+  transition: color 150ms ease, background-color 150ms ease;
+
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    outline: 2px solid yellow;
+  }
+  :hover {
+    color: black;
+  }
+  ::before {
+    content: '';
+  }
+  &:before, &:after {
+    display: block;
+  }
+  &[data-edge=top], &[data-edge=left] {
+    inset: 0;
+  }
+  &[data-focus-visible] {
+    @compose {
+      focus-ring;
+    }
+    .icon {
+      fill: currentColor;
+    }
+  }
+  svg {
+    width: 1em;
+  }
+  & > svg {
+    height: 1em;
+  }
+  ul li, p {
+    margin: 0;
+  }
+  .icon {
+    @inject {
+      fill;
+    }
+    fill: none;
+  }
+  /* a declaration after nested rules */
+  padding: 0 !important;
+
+  @media (max-width: 600px) {
+    padding: 0;
+  }
+
+  @variants {
+    style {
+      primary {
+        color: purple;
+        @compose {
+          shadow-md;
+        }
+        @inject {
+          background;
+        }
+        &:hover {
+          color: white;
+        }
+      }
+      secondary {
+        color: white;
+        background: purple;
+      }
+    }
+    intent {
+      action {
+        color: red;
+      }
+      link {
+        color: blue;
+      }
+      @compound {
+        action[true] {
+          text-decoration: underline;
+        }
+      }
+    }
+    @compound {
+      style[primary],
+      intent[action] {
+        text-size: 200%;
+      }
+    }
+  }
+}
+
+#lame {
+  border: 1px solid #000;
+  :focus {
+    outline: none;
+  }
+}
+
+@unknown-future-rule {
+  color: red;
+}

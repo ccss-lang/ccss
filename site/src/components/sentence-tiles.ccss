@@ -1,0 +1,197 @@
+// The landing page's headline: letters on tiles that slide between a grid and a sentence. A tile
+// keeps its size, but for the circles of the `tile` axis's `round` variant; --x and --y, set on each
+// one, are its column and row.
+
+// Set in SentenceTiles.astro: a tile's place, how long it waits before it fades, and the grid's size.
+@property --x;
+@property --y;
+@property --wait;
+@property --cols;
+@property --rows;
+
+// Set in headline-scenes.ts: the fill that rises in a tile.
+@property --tile-pour;
+
+.headline {
+  position: relative;
+  container-type: inline-size;
+  margin: 0;
+  line-height: 1;
+}
+
+.headline-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tiles {
+  position: relative;
+  /* As many columns as the grid has fit the line, up to the headline's full size. */
+  font-size: min(3.5rem, calc(100cqi / (var(--cols) * 1.14)));
+  height: calc(var(--rows) * 1.34em);
+
+  @variants {
+    letters {
+      shown { --letters: 1; }
+      hidden { --letters: 0; }
+    }
+  }
+}
+
+// A tile draws itself from the --tile-* tokens: the `tile` theme axis sets them for all, a variant
+// here for some, and the "tokens" scene for a line at a time. All of it is the text's color, the
+// page's and the shades between: the headline has no hue but the ink's.
+.tile {
+  position: absolute;
+  /* In the middle of its row, whatever its height. */
+  top: calc((1.24em - var(--tile-height)) / 2);
+  left: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 1.06em;
+  height: var(--tile-height);
+  background-color: var(--tile-fill);
+  color: var(--tile-text);
+  border-radius: var(--tile-radius);
+  box-shadow: inset 0 0 0 max(1.5px, 0.028em) var(--tile-edge);
+  font-family: var(--tile-font);
+  font-weight: var(--tile-weight);
+  text-transform: var(--tile-case);
+  translate: calc(var(--x) * 1.14em) calc(var(--y) * 1.34em);
+  transition:
+    translate 700ms cubic-bezier(0.6, 0, 0.2, 1),
+    opacity 450ms ease var(--wait, 0ms),
+    background-color var(--fill-time, 600ms) ease var(--fill-wait, var(--wait, 0ms)),
+    box-shadow 600ms ease var(--wait, 0ms),
+    color var(--text-time, 600ms) ease var(--text-wait, 0ms),
+    border-radius 600ms ease,
+    top 600ms ease,
+    height 600ms ease;
+
+  /* A fill that rises in the tile as a liquid does: a rounded square, wider than the tile, that
+     starts under it and turns once on its way up, so its top edge rocks. It ends square to the tile
+     and covers it. Going back down, it only sinks. */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 1.38em;
+    left: -0.77em;
+    width: 2.6em;
+    height: 2.6em;
+    border-radius: 39%;
+    background-color: var(--tile-pour, transparent);
+    transition: translate 450ms ease-in;
+  }
+
+  @variants {
+    state {
+      idle {
+        --tile-fill: var(--surface-sunken);
+        --tile-edge: var(--border);
+      }
+      picked {
+        z-index: 1;
+      }
+      out {
+        --tile-fill: var(--surface-sunken);
+        --tile-edge: var(--border);
+        opacity: 0;
+      }
+    }
+    look {
+      /* Two variants of one component: filled, and nothing but its label. At rest it is outlined. */
+      solid {
+        --tile-fill: var(--text);
+        --tile-text: var(--surface);
+        --tile-edge: transparent;
+      }
+      ghost {
+        --tile-fill: transparent;
+        --tile-edge: transparent;
+      }
+      /* --tile-pour, set on the tile, is the fill. The letter changes color as the fill reaches it,
+         and a tile starts a moment after the one on its left. The outline takes the fill's color, and
+         so does the tile under the fill once it's covered: either would show as a line round it. */
+      poured {
+        --tile-edge: var(--tile-pour);
+        --tile-fill: var(--tile-pour);
+        --fill-time: 0ms;
+        --fill-wait: calc(1600ms + var(--x) * 70ms);
+        --text-time: 300ms;
+        --text-wait: calc(520ms + var(--x) * 70ms);
+
+        &::before {
+          translate: 0 -2.06em;
+          transition: translate 1600ms cubic-bezier(0.45, 0, 0.3, 1) calc(var(--x) * 70ms);
+          animation: slosh 1900ms ease-out calc(var(--x) * 70ms) 1;
+        }
+      }
+      /* As the tiles are, at once: the fill sinks out of them, and what's under it is seen. */
+      drained {
+        --fill-time: 0ms;
+      }
+      /* A gradient across the columns, from the text's color to a gray, and a hop that runs along
+         the lines twice. */
+      wave {
+        --tile-fill: color-mix(in oklch, var(--text), var(--surface) calc(var(--x) * 5%));
+        --tile-text: var(--surface);
+        --tile-edge: transparent;
+        animation: hop 800ms ease-in-out calc(var(--x) * 90ms) 2;
+      }
+    }
+  }
+}
+
+@keyframes slosh {
+  from {
+    rotate: -1turn;
+  }
+  to {
+    rotate: 0turn;
+  }
+}
+
+@keyframes hop {
+  0%, 60%, 100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-0.2em);
+  }
+}
+
+.letter {
+  /* Over the fill that rises in a tile. */
+  position: relative;
+  opacity: var(--letters);
+  scale: var(--tile-letter);
+  padding-bottom: 0.06em;
+  transition:
+    opacity 250ms ease,
+    scale 600ms ease;
+}
+
+.headline-toggle {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.2;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
+}

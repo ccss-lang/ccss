@@ -1,0 +1,30 @@
+// The site's theme: three axes, switched independently at runtime through virtual:ccss-themes.
+// `colors` picks the theme, black and white or Gruvbox; `palette` takes its light or its dark half;
+// `tile` dresses the landing page's headline. The page itself has two colors, the theme's surface and
+// its text, and the tones between them; only code has more. docs.css gives the docs the black and
+// white one. The two typefaces are served with the site (Fontsource). Each variant is a file of its
+// own in theme/, so a page loads only the variants it applies; this file holds what's always on.
+
+@constants {
+  /* What every corner is multiplied by: 0 is square, 1 the site's own. The theme demo's slider sets
+     it on <html>. */
+  --corners: 1;
+  --radius: calc(8px * var(--corners));
+  --radius-sm: calc(5px * var(--corners));
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  /* The headline's tiles, the wordmark, headings, figures and code. */
+  --font-mono: "Martian Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+}
+
+@layer base {
+  html {
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    transition: background 200ms ease, color 200ms ease;
+  }
+
+  body {
+    margin: 0;
+  }
+}

@@ -1,0 +1,75 @@
+---
+// A code box with a tab for each framework. The choice is kept where Starlight keeps that of the
+// docs' tabs with `syncKey="framework"`, so the docs open on it too, and the other way round.
+import { Code } from "astro:components"
+import { usage } from "./usage"
+import { codeTabsStyles, codeTabStyles, codeStackStyles, codeStyles } from "../../styles/landing.ccss"
+
+interface Props {
+  theme: Parameters<typeof Code>[0]["theme"]
+}
+
+const { theme } = Astro.props
+---
+
+<div class={codeTabsStyles} role="tablist" aria-label="Framework">
+  {
+    usage.map(({ label }, i) => (
+      <button
+        class={codeTabStyles}
+        type="button"
+        role="tab"
+        id={`tab-${label}`}
+        aria-controls={`code-${label}`}
+        aria-selected={i === 0 ? "true" : "false"}
+        tabindex={i === 0 ? 0 : -1}
+      >
+        {label}
+      </button>
+    ))
+  }
+</div>
+<div class={codeStackStyles}>
+  {
+    usage.map(({ label, lang, code }, i) => (
+      <div role="tabpanel" id={`code-${label}`} aria-labelledby={`tab-${label}`} hidden={i !== 0}>
+        <Code code={code} lang={lang} theme={theme} class={codeStyles} />
+      </div>
+    ))
+  }
+</div>
+
+{/* Inline, so a visitor's framework is chosen before the box is painted. */}
+<script is:inline>
+  {
+    const key = "starlight-synced-tabs__framework"
+    const tabs = [...document.querySelectorAll('[role="tab"]')]
+    const select = (chosen) => {
+      for (const tab of tabs) {
+        tab.setAttribute("aria-selected", String(tab === chosen))
+        tab.tabIndex = tab === chosen ? 0 : -1
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = tab !== chosen
+      }
+    }
+    const choose = (tab) => {
+      select(tab)
+      tab.focus()
+      try {
+        localStorage.setItem(key, tab.textContent.trim())
+      } catch {}
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => choose(tab))
+      tab.addEventListener("keydown", (event) => {
+        const to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[event.key]
+        if (!tabs[to]) return
+        event.preventDefault()
+        choose(tabs[to])
+      })
+    })
+    try {
+      const kept = tabs.find((tab) => tab.textContent.trim() === localStorage.getItem(key))
+      if (kept) select(kept)
+    } catch {}
+  }
+</script>

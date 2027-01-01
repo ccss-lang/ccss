@@ -1,0 +1,14 @@
+#!/bin/sh
+tests='cargo test --quiet && cargo test --quiet --locked --manifest-path tree-sitter-ccss/Cargo.toml && pnpm -r --if-present test'
+
+# Where `git config ccss.runner` names a command, such as one that runs its argument on another
+# machine, the tests run through it; here where it's unset, or where it exits 255, as ssh does when
+# it can't connect.
+runner=$(git config ccss.runner || true)
+if [ -n "$runner" ]; then
+  rc=0
+  $runner "pnpm install --frozen-lockfile --prefer-offline --silent && $tests" || rc=$?
+  [ "$rc" = 255 ] || exit "$rc"
+  echo "pre-commit: $runner can't connect, so the tests run here" >&2
+fi
+eval "$tests"

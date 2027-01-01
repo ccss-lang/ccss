@@ -1,0 +1,14 @@
+// The `tile` axis's `plain` variant: the headline's tiles as they are at rest, an outline around a
+// letter. A file of its own, so its CSS is a chunk of its own.
+
+@tile[plain] {
+  --tile-fill: var(--lit);
+  --tile-text: var(--text);
+  --tile-edge: var(--text);
+  --tile-radius: calc(0.12em * var(--corners));
+  --tile-height: 1.24em;
+  --tile-letter: 1;
+  --tile-font: var(--font-mono);
+  --tile-weight: 600;
+  --tile-case: none;
+}

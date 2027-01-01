@@ -1,0 +1,26 @@
+// A class with variants: its module exports a function of the variants, typed.
+.button {
+  padding: 0.5rem 1rem;
+  margin-right: 0.5rem;
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  @variants {
+    intent {
+      primary {
+        background: var(--accent);
+        color: var(--surface);
+      }
+      danger {
+        background: #c62828;
+        color: #ffffff;
+      }
+    }
+  }
+}

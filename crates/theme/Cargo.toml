@@ -1,0 +1,12 @@
+[package]
+name = "ccss-theme"
+description = "ccss theme sheets (`@<axis>[<variant>] { --name: value; }`): read, and edited in place"
+version = "0.1.0"
+edition = "2024"
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+# No dependencies, on purpose: programs that need nothing else of ccss link this.
+[dependencies]

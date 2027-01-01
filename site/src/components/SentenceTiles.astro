@@ -1,0 +1,169 @@
+---
+// The headline: one set of tiles that spells every sentence, as one stylesheet of atomic classes
+// dresses every element. A sentence's tiles slide together while the rest fade out, then the whole
+// set comes back, and the sentence's tiles fade out one by one, in no order, as the next one's fade in.
+// In between, the tiles act out what the sentence says (headline-scenes.ts).
+//
+// A letter is in the page only while its whole sentence is, so no part of a word is ever readable
+// on its own, whatever the copy. Without scripts, or with reduced motion, the first sentence stays.
+import { places, tileSet, type Spoken } from "./tile-set"
+import {
+  headlineStyles,
+  headlineTextStyles,
+  headlineToggleStyles,
+  letterStyles,
+  tilesStyles,
+  tileStyles,
+} from "./sentence-tiles.ccss"
+
+interface Props {
+  sentences: Spoken[]
+}
+
+const { count, sentences } = tileSet(Astro.props.sentences)
+
+const lines = Math.max(...sentences.map((sentence) => sentence.lines.length))
+// The grid is as wide as the longest line, so a sentence fills the headline's column.
+const cols = Math.ceil(Math.max(...sentences.flatMap((s) => places(s.lines).map((place) => place.x + 1))))
+const size = {
+  "--cols": cols,
+  "--rows": Math.max(lines, Math.ceil(count / cols)),
+}
+
+const first = sentences[0]!
+const firstPlaces = places(first.lines)
+const tiles = Array.from({ length: count }, (_, i) => firstPlaces[first.tiles.indexOf(i)])
+const text = sentences.map((s) => s.lines.join(" ")).map((s) => `${s[0]!.toUpperCase()}${s.slice(1).replace(/\bcss\b/, "CSS")}.`)
+---
+
+<h1 class={headlineStyles}>
+  <span class={headlineTextStyles}>{text.join(" ")}</span>
+  <div
+    class={tilesStyles({ letters: "shown" })}
+    style={size}
+    data-sentences={JSON.stringify(sentences)}
+    aria-hidden="true"
+  >
+    {
+      tiles.map((place) => (
+        <span
+          class={tileStyles({ state: place ? "picked" : "out" })}
+          style={{ "--x": place?.x ?? 0, "--y": place?.y ?? 0 }}
+        >
+          <span class={letterStyles}>{place?.letter}</span>
+        </span>
+      ))
+    }
+  </div>
+  <button class={headlineToggleStyles} type="button" data-headline-toggle hidden>Pause</button>
+</h1>
+
+<script>
+  import { scenes, type Undo } from "./headline-scenes"
+  import { places, type Sentence } from "./tile-set"
+  import { tilesStyles, tileStyles } from "./sentence-tiles.ccss"
+
+  /** How long a sentence stays as it is: one without a scene, and one before its scene. */
+  const HOLD = 3000
+  const READ = 1300
+  /** How long the next sentence's tiles stay lit in the grid. */
+  const LOOK = 250
+  /** The longest a tile waits before it fades. */
+  const SCATTER = 600
+
+  const set = document.querySelector<HTMLElement>("[data-sentences]")!
+  const toggle = document.querySelector<HTMLButtonElement>("[data-headline-toggle]")!
+  const sentences: Sentence[] = JSON.parse(set.dataset.sentences!)
+  const tiles = [...set.children] as HTMLElement[]
+
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  /** Resolves when every transition in the headline has finished. */
+  const settled = () => {
+    set.getBoundingClientRect()
+    return Promise.allSettled(set.getAnimations({ subtree: true }).map((motion) => motion.finished))
+  }
+
+  function move(tile: HTMLElement, x: number, y: number | string) {
+    tile.style.setProperty("--x", String(x))
+    tile.style.setProperty("--y", String(y))
+  }
+
+  /**
+   * Lights a sentence's tiles and gives the rest a state. A tile that was lit and stays so changes at
+   * once; every other one fades at a moment of its own.
+   */
+  function pick(sentence: Sentence, rest: "idle" | "out", before: Sentence) {
+    tiles.forEach((tile, i) => {
+      const lit = sentence.tiles.includes(i)
+      const stays = lit && before.tiles.includes(i)
+      tile.style.setProperty("--wait", `${stays ? 0 : Math.round(Math.random() * SCATTER)}ms`)
+      tile.className = tileStyles({ state: lit ? "picked" : rest })
+    })
+  }
+
+  /** Puts tiles at their own places in the grid: all of them, or all but a sentence's. */
+  function spread(except?: Sentence) {
+    const cols = Number(getComputedStyle(set).getPropertyValue("--cols"))
+    tiles.forEach((tile, i) => {
+      if (!except?.tiles.includes(i)) move(tile, i % cols, Math.floor(i / cols))
+    })
+  }
+
+  async function show(from: Sentence, to: Sentence, undo?: Undo | void) {
+    set.className = tilesStyles({ letters: "hidden" })
+    await settled()
+    for (const tile of tiles) tile.firstElementChild!.textContent = ""
+    await undo?.()
+    pick(from, "idle", from)
+    spread()
+    await settled()
+    pick(to, "idle", from)
+    await settled()
+    await wait(LOOK)
+    pick(to, "out", to)
+    const spots = places(to.lines)
+    to.tiles.forEach((i, n) => move(tiles[i]!, spots[n]!.x, spots[n]!.y))
+    await settled()
+    to.tiles.forEach((i, n) => (tiles[i]!.firstElementChild!.textContent = spots[n]!.letter))
+    set.className = tilesStyles({ letters: "shown" })
+    for (const tile of tiles) tile.style.setProperty("--wait", "0ms")
+  }
+
+  let playing = true
+  let resume = () => {}
+  toggle.addEventListener("click", () => {
+    playing = !playing
+    toggle.textContent = playing ? "Pause" : "Play"
+    if (playing) resume()
+  })
+
+  async function hold(ms: number) {
+    await wait(ms)
+    if (!playing) await new Promise<void>((resolve) => (resume = resolve))
+  }
+
+  async function play() {
+    for (let n = 0; ; n = (n + 1) % sentences.length) {
+      const sentence = sentences[n]!
+      let undo: Undo | void = undefined
+      if (sentence.scene) {
+        await hold(READ)
+        undo = await scenes[sentence.scene]({
+          tiles: sentence.tiles.map((i) => tiles[i]!),
+          places: places(sentence.lines),
+          hold,
+        })
+      } else {
+        await hold(HOLD)
+      }
+      await show(sentence, sentences[(n + 1) % sentences.length]!, undo)
+    }
+  }
+
+  if (sentences.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // The tiles out of sight go to the grid now, so they fade in where they belong.
+    spread(sentences[0])
+    toggle.hidden = false
+    void play()
+  }
+</script>

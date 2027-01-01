@@ -1,0 +1,60 @@
+{
+  "name": "@ccss-lang/vite-plugin",
+  "version": "0.1.0",
+  "description": "Vite plugin for the CCSS compiler",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ccss-lang/ccss.git",
+    "directory": "packages/vite-plugin"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "ccss-types": "./dist/cli.js",
+    "ccss-check": "./dist/check.js"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./client": {
+      "types": "./client.d.ts"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "client": ["./client.d.ts"]
+    }
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "client.d.ts",
+    "skills/**/*.md"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "test": "vitest run",
+    "prepack": "pnpm run build && node ../../tools/prepack.mjs"
+  },
+  "dependencies": {
+    "@ccss-lang/compiler": "workspace:*"
+  },
+  "peerDependencies": {
+    "@ccss-lang/runtime": "workspace:*",
+    "vite": ">=8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "typescript": "^5.0.0",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.12"
+  }
+}

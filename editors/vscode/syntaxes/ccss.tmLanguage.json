@@ -1,0 +1,1373 @@
+{
+  "name": "CCSS",
+  "scopeName": "source.css.ccss",
+  "comment": "Scopes are CSS's own (vscode-css's) wherever ccss has what CSS has, and the grammar's name begins source.css, as Less's does, so that a theme colours both alike. ccss's own scopes end in .ccss. Not a validator: the language server says what's wrong. test/grammar.test.ts tests it.",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#at-rules"
+    },
+    {
+      "include": "#selector"
+    },
+    {
+      "include": "#block"
+    },
+    {
+      "include": "#terminator"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "include": "#comment-block"
+        },
+        {
+          "name": "comment.line.double-slash.ccss",
+          "match": "(//).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.ccss"
+            }
+          }
+        }
+      ]
+    },
+    "comment-block": {
+      "name": "comment.block.css",
+      "begin": "/\\*",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.comment.begin.css"
+        }
+      },
+      "end": "\\*/",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.comment.end.css"
+        }
+      }
+    },
+    "terminator": {
+      "name": "punctuation.terminator.rule.css",
+      "match": ";"
+    },
+    "comma": {
+      "name": "punctuation.separator.list.comma.css",
+      "match": ","
+    },
+    "block": {
+      "comment": "A rule's block, or an option's: declarations, nested rules and at-rules.",
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.property-list.begin.bracket.curly.css"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.property-list.end.bracket.curly.css"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#statements"
+        }
+      ]
+    },
+    "statements": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#at-rules"
+        },
+        {
+          "include": "#nested-selector"
+        },
+        {
+          "include": "#custom-property"
+        },
+        {
+          "include": "#declaration"
+        },
+        {
+          "include": "#bare-name"
+        },
+        {
+          "include": "#block"
+        },
+        {
+          "include": "#terminator"
+        }
+      ]
+    },
+    "theme-block": {
+      "comment": "A theme's block has declarations only.",
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.property-list.begin.bracket.curly.css"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.property-list.end.bracket.curly.css"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#custom-property"
+        },
+        {
+          "include": "#declaration"
+        },
+        {
+          "include": "#bare-name"
+        },
+        {
+          "include": "#terminator"
+        }
+      ]
+    },
+    "nested-selector": {
+      "comment": "In a block, a selector begins with a character no declaration begins with; or it's a name with a `{` after it on its line, or a comma, with no `;` between. `a:hover,` could be a declaration too, so its pseudo-class has to be one of CSS's.",
+      "name": "meta.selector.css",
+      "begin": "(?=[.#&*>+~\\[|:])|(?=(?!--)-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*(?:[^;{}\"':]|:(?=[^;{}\"'])|\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*')*\\{)|(?=(?!--)-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*(?:[^;{}\"':]|\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*')*,\\s*(?:/\\*.*)?$)|(?=-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*(?:\\s+-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)*::?(?:active|after|before|checked|disabled|empty|enabled|first-|focus|has\\(|hover|is\\(|last-|link|not\\(|nth-|only-|root|target|visited|where\\())",
+      "end": "(?=[{;}])|$|^(?=\\s*(?:@|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:\\s))",
+      "patterns": [
+        {
+          "include": "#selector-parts"
+        }
+      ]
+    },
+    "selector": {
+      "comment": "At the top level, all but an at-rule begins with a selector.",
+      "name": "meta.selector.css",
+      "begin": "(?=[^\\s{};@/])",
+      "end": "(?=[{;}])|$|^(?=\\s*(?:@|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:\\s))",
+      "patterns": [
+        {
+          "include": "#selector-parts"
+        }
+      ]
+    },
+    "selector-parts": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#comma"
+        },
+        {
+          "name": "entity.other.attribute-name.class.css",
+          "match": "(\\.)-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.entity.css"
+            }
+          }
+        },
+        {
+          "name": "entity.other.attribute-name.id.css",
+          "match": "(#)-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.entity.css"
+            }
+          }
+        },
+        {
+          "name": "entity.name.tag.nesting.css",
+          "match": "&"
+        },
+        {
+          "name": "entity.name.tag.wildcard.css",
+          "match": "\\*"
+        },
+        {
+          "include": "#attribute-selector"
+        },
+        {
+          "comment": ":not(…), whose arguments are selectors.",
+          "begin": "(?i)((:)(?:-webkit-any|-moz-any|has|host|host-context|is|not|where)|(::)(?:cue|slotted))(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.other.attribute-name.pseudo-class.css"
+            },
+            "2": {
+              "name": "punctuation.definition.entity.css"
+            },
+            "3": {
+              "name": "punctuation.definition.entity.css"
+            },
+            "4": {
+              "name": "punctuation.section.function.begin.bracket.round.css"
+            }
+          },
+          "end": "(\\))|(?=[{;}])|^(?=\\s*(?:@|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:\\s))",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.function.end.bracket.round.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#selector-parts"
+            }
+          ]
+        },
+        {
+          "comment": ":nth-child(2n + 1 of .a)",
+          "begin": "(?i)((:)nth-[\\w-]+)(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.other.attribute-name.pseudo-class.css"
+            },
+            "2": {
+              "name": "punctuation.definition.entity.css"
+            },
+            "3": {
+              "name": "punctuation.section.function.begin.bracket.round.css"
+            }
+          },
+          "end": "(\\))|(?=[{;}])|^(?=\\s*(?:@|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:\\s))",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.function.end.bracket.round.css"
+            }
+          },
+          "patterns": [
+            {
+              "name": "support.constant.parity.css",
+              "match": "(?i)\\b(?:even|odd)\\b"
+            },
+            {
+              "name": "constant.numeric.css",
+              "match": "(?i)[+-]?(?:\\d+n?|n\\b)(?:\\s*[+-]\\s*\\d+)?"
+            },
+            {
+              "begin": "(?i)\\bof\\b",
+              "beginCaptures": {
+                "0": {
+                  "name": "keyword.operator.logical.css"
+                }
+              },
+              "end": "(?=\\))",
+              "patterns": [
+                {
+                  "include": "#selector-parts"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "comment": "Any other: :lang(en), ::part(tab)",
+          "begin": "((::?)-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.other.attribute-name.pseudo-class.css"
+            },
+            "2": {
+              "name": "punctuation.definition.entity.css"
+            },
+            "3": {
+              "name": "punctuation.section.function.begin.bracket.round.css"
+            }
+          },
+          "end": "(\\))|(?=[{;}])|^(?=\\s*(?:@|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:\\s))",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.function.end.bracket.round.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comma"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "include": "#comment-block"
+            },
+            {
+              "name": "support.constant.property-value.css",
+              "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+            }
+          ]
+        },
+        {
+          "name": "entity.other.attribute-name.pseudo-element.css",
+          "match": "(?i)(::)-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*|(:)(?:after|before|first-letter|first-line)(?![\\w-])",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.entity.css"
+            },
+            "2": {
+              "name": "punctuation.definition.entity.css"
+            }
+          }
+        },
+        {
+          "name": "entity.other.attribute-name.pseudo-class.css",
+          "match": "(:)-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.entity.css"
+            }
+          }
+        },
+        {
+          "name": "keyword.operator.combinator.css",
+          "match": "[>+~]|\\|\\|"
+        },
+        {
+          "name": "entity.name.tag.css",
+          "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+        }
+      ]
+    },
+    "attribute-selector": {
+      "name": "meta.attribute-selector.css",
+      "begin": "\\[",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.entity.begin.bracket.square.css"
+        }
+      },
+      "end": "(\\])|(?=[{;}])|$",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.entity.end.bracket.square.css"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comment-block"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "match": "(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*|\\*)?(\\|)(?!=)",
+          "captures": {
+            "1": {
+              "name": "entity.other.namespace-prefix.css"
+            },
+            "2": {
+              "name": "punctuation.separator.css"
+            }
+          }
+        },
+        {
+          "match": "([~|^$*]?=)\\s*([^\\s\"'\\]\\\\](?:[^\\s\\]\\\\]|\\\\.)*)?",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.pattern.css"
+            },
+            "2": {
+              "name": "string.unquoted.attribute-value.css"
+            }
+          }
+        },
+        {
+          "name": "storage.modifier.ignore-case.css",
+          "match": "(?i)(?<=[\\s\"'])[is](?=\\s*\\])"
+        },
+        {
+          "name": "entity.other.attribute-name.css",
+          "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+        }
+      ]
+    },
+    "custom-property": {
+      "name": "meta.property-value.css",
+      "begin": "(--(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)\\s*(:)",
+      "beginCaptures": {
+        "1": {
+          "name": "variable.css"
+        },
+        "2": {
+          "name": "punctuation.separator.key-value.css"
+        }
+      },
+      "end": "(?=[;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.begin.bracket.curly.css"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.end.bracket.curly.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#bracketed"
+            }
+          ]
+        },
+        {
+          "include": "#values"
+        }
+      ]
+    },
+    "declaration": {
+      "name": "meta.property-value.css",
+      "begin": "(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)\\s*(:)",
+      "beginCaptures": {
+        "1": {
+          "name": "support.type.property-name.css"
+        },
+        "2": {
+          "name": "punctuation.separator.key-value.css"
+        }
+      },
+      "end": "(?=[;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#values"
+        }
+      ]
+    },
+    "bare-name": {
+      "comment": "A property's name being typed.",
+      "match": "(--[\\w-]*)|(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)",
+      "captures": {
+        "1": {
+          "name": "variable.css"
+        },
+        "2": {
+          "name": "support.type.property-name.css"
+        }
+      }
+    },
+    "values": {
+      "comment": "A `//` is text in brackets, so what's in them has no line comment (#bracketed).",
+      "patterns": [
+        {
+          "include": "#comment-block"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#url"
+        },
+        {
+          "include": "#functions"
+        },
+        {
+          "include": "#brackets"
+        },
+        {
+          "include": "#comma"
+        },
+        {
+          "name": "variable.css",
+          "match": "--(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+        },
+        {
+          "name": "constant.other.color.rgb-value.hex.css",
+          "match": "(#)[0-9a-fA-F]{3,8}(?![\\w-])",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.constant.css"
+            }
+          }
+        },
+        {
+          "name": "constant.other.unicode-range.css",
+          "match": "(?i)(?<![\\w-])U\\+[0-9A-F?]{1,6}(?:-[0-9A-F]{1,6})?"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "name": "keyword.other.important.css",
+          "match": "(?i)!\\s*important(?![\\w-])"
+        },
+        {
+          "name": "support.constant.property-value.css",
+          "match": "#?-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+        },
+        {
+          "name": "keyword.operator.css",
+          "match": "<=|>=|[-+*/<>=]"
+        }
+      ]
+    },
+    "bracketed": {
+      "patterns": [
+        {
+          "include": "#values"
+        },
+        {
+          "name": "punctuation.separator.key-value.css",
+          "match": ":"
+        }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.css",
+      "match": "[+-]?(?:\\d*\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:(%)|([A-Za-z]+))?",
+      "captures": {
+        "1": {
+          "name": "keyword.other.unit.percentage.css"
+        },
+        "2": {
+          "name": "keyword.other.unit.css"
+        }
+      }
+    },
+    "url": {
+      "comment": "url(//host/a.png), a URL without quotes: all of it, up to the `)`, is one.",
+      "name": "meta.function.url.css",
+      "begin": "(?i)(?<![\\w-])(url)(\\()(?!\\s*[\"'])",
+      "beginCaptures": {
+        "1": {
+          "name": "support.function.url.css"
+        },
+        "2": {
+          "name": "punctuation.section.function.begin.bracket.round.css"
+        }
+      },
+      "end": "(\\))|$",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.function.end.bracket.round.css"
+        }
+      },
+      "patterns": [
+        {
+          "name": "variable.parameter.url.css",
+          "match": "(?:[^\\s\"'()\\\\]|\\\\.)+"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "comment": "if(media(print): black; else: white), the only function with a `;` in it.",
+          "begin": "(?i)(?<![\\w-])(if)(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.misc.css"
+            },
+            "2": {
+              "name": "punctuation.section.function.begin.bracket.round.css"
+            }
+          },
+          "end": "(\\))|(?=\\})",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.function.end.bracket.round.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#bracketed"
+            },
+            {
+              "include": "#terminator"
+            }
+          ]
+        },
+        {
+          "begin": "(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.misc.css"
+            },
+            "2": {
+              "name": "punctuation.section.function.begin.bracket.round.css"
+            }
+          },
+          "end": "(\\))|(?=[;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.function.end.bracket.round.css"
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\{",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.property-list.begin.bracket.curly.css"
+                }
+              },
+              "end": "\\}",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.property-list.end.bracket.curly.css"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#bracketed"
+                }
+              ]
+            },
+            {
+              "include": "#bracketed"
+            }
+          ]
+        }
+      ]
+    },
+    "brackets": {
+      "patterns": [
+        {
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.group.begin.bracket.round.css"
+            }
+          },
+          "end": "(\\))|(?=[;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.group.end.bracket.round.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#bracketed"
+            }
+          ]
+        },
+        {
+          "begin": "\\[",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.group.begin.bracket.square.css"
+            }
+          },
+          "end": "(\\])|(?=[;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.group.end.bracket.square.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#bracketed"
+            }
+          ]
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.css",
+          "begin": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.css"
+            }
+          },
+          "end": "(\")|(?<!\\\\)(?<!\\\\\\n)$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.css",
+          "begin": "'",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.css"
+            }
+          },
+          "end": "(')|(?<!\\\\)(?<!\\\\\\n)$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
+        }
+      ]
+    },
+    "escape": {
+      "name": "constant.character.escape.css",
+      "match": "\\\\(?:[0-9a-fA-F]{1,6}\\s?|$\\s*|.)"
+    },
+    "at-rules": {
+      "patterns": [
+        {
+          "include": "#import"
+        },
+        {
+          "include": "#compose"
+        },
+        {
+          "include": "#inject"
+        },
+        {
+          "include": "#variants"
+        },
+        {
+          "include": "#constants"
+        },
+        {
+          "include": "#theme"
+        },
+        {
+          "include": "#keyframes"
+        },
+        {
+          "include": "#property"
+        },
+        {
+          "include": "#layer"
+        },
+        {
+          "include": "#conditional"
+        },
+        {
+          "include": "#at-rule"
+        }
+      ]
+    },
+    "import": {
+      "begin": "(@)import(?![\\w-])",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.at-rule.import.css"
+        },
+        "1": {
+          "name": "punctuation.definition.keyword.css"
+        }
+      },
+      "end": "(?=[;}])|(?<=[\"'])|$",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        }
+      ]
+    },
+    "compose": {
+      "begin": "(@)compose(?![\\w-])",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.at-rule.compose.ccss"
+        },
+        "1": {
+          "name": "punctuation.definition.keyword.css"
+        }
+      },
+      "end": "(?<=\\})|(?=[^\\s{/])",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.begin.bracket.curly.css"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.end.bracket.curly.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#terminator"
+            },
+            {
+              "comment": "A class: anything but a space, a brace or a `;`, up to a `/*`, as hover:bg-red-500, w-1/2 and content-['//'] are.",
+              "name": "entity.other.attribute-name.class.css",
+              "match": "(?:[^\\s;{}/]|/+[^\\s;{}/*])+(?:/(?![/*]))?"
+            }
+          ]
+        }
+      ]
+    },
+    "inject": {
+      "begin": "(@)inject(?![\\w-])",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.at-rule.inject.ccss"
+        },
+        "1": {
+          "name": "punctuation.definition.keyword.css"
+        }
+      },
+      "end": "(?<=\\})|(?=[^\\s{/])",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.begin.bracket.curly.css"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.end.bracket.curly.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#terminator"
+            },
+            {
+              "name": "support.type.property-name.css",
+              "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+            }
+          ]
+        }
+      ]
+    },
+    "variants": {
+      "comment": "@variants { <variant> { <option> { … } } }",
+      "begin": "(@)variants(?![\\w-])",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.at-rule.variants.ccss"
+        },
+        "1": {
+          "name": "punctuation.definition.keyword.css"
+        }
+      },
+      "end": "(?<=\\})|(?=[^\\s{/])",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.begin.bracket.curly.css"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.end.bracket.curly.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#compound"
+            },
+            {
+              "name": "entity.name.type.variant.ccss",
+              "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+            },
+            {
+              "begin": "\\{",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.property-list.begin.bracket.curly.css"
+                }
+              },
+              "end": "\\}",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.property-list.end.bracket.curly.css"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#comments"
+                },
+                {
+                  "include": "#compound"
+                },
+                {
+                  "name": "variable.other.enummember.option.ccss",
+                  "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+                },
+                {
+                  "include": "#block"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "compound": {
+      "comment": "@compound { <variant>[<option>], … { … } }",
+      "begin": "(@)compound(?![\\w-])",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.at-rule.compound.ccss"
+        },
+        "1": {
+          "name": "punctuation.definition.keyword.css"
+        }
+      },
+      "end": "(?<=\\})|(?=[^\\s{/])",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.begin.bracket.curly.css"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.end.bracket.curly.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#comma"
+            },
+            {
+              "match": "(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)\\s*(\\[)\\s*(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)?\\s*(\\])?",
+              "captures": {
+                "1": {
+                  "name": "entity.name.type.variant.ccss"
+                },
+                "2": {
+                  "name": "punctuation.definition.entity.begin.bracket.square.css"
+                },
+                "3": {
+                  "name": "variable.other.enummember.option.ccss"
+                },
+                "4": {
+                  "name": "punctuation.definition.entity.end.bracket.square.css"
+                }
+              }
+            },
+            {
+              "name": "entity.name.type.variant.ccss",
+              "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+            },
+            {
+              "include": "#block"
+            }
+          ]
+        }
+      ]
+    },
+    "constants": {
+      "comment": "@constants { … }, and @constants[<axis>] { … }",
+      "begin": "(@)constants(?![\\w-])(?:\\s*(\\[)\\s*(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)?\\s*(\\])?)?",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.at-rule.constants.ccss"
+        },
+        "1": {
+          "name": "punctuation.definition.keyword.css"
+        },
+        "2": {
+          "name": "punctuation.definition.entity.begin.bracket.square.css"
+        },
+        "3": {
+          "name": "entity.name.type.axis.ccss"
+        },
+        "4": {
+          "name": "punctuation.definition.entity.end.bracket.square.css"
+        }
+      },
+      "end": "(?<=\\})|(?=[^\\s{/])",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#theme-block"
+        }
+      ]
+    },
+    "theme": {
+      "comment": "@<axis>[<variant>] { … }",
+      "begin": "((@)[A-Za-z-][\\w-]*)\\s*(\\[)\\s*(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)?\\s*(\\])?",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.at-rule.theme.ccss"
+        },
+        "2": {
+          "name": "punctuation.definition.keyword.css"
+        },
+        "3": {
+          "name": "punctuation.definition.entity.begin.bracket.square.css"
+        },
+        "4": {
+          "name": "variable.other.enummember.theme-variant.ccss"
+        },
+        "5": {
+          "name": "punctuation.definition.entity.end.bracket.square.css"
+        }
+      },
+      "end": "(?<=\\})|(?=[^\\s{/])",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#theme-block"
+        }
+      ]
+    },
+    "keyframes": {
+      "begin": "(?i)((@)(?:-(?:webkit|moz|o)-)?keyframes)(?![\\w-])(?:\\s*(?:(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)|(\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*')))?",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.at-rule.keyframes.css"
+        },
+        "2": {
+          "name": "punctuation.definition.keyword.css"
+        },
+        "3": {
+          "name": "variable.parameter.keyframe-list.css"
+        },
+        "4": {
+          "name": "string.quoted.css"
+        }
+      },
+      "end": "(?<=\\})|(?=[^\\s{/])",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.begin.bracket.curly.css"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.property-list.end.bracket.curly.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#comma"
+            },
+            {
+              "name": "entity.other.keyframe-offset.percentage.css",
+              "match": "[+-]?(?:\\d*\\.)?\\d+%"
+            },
+            {
+              "comment": "from, to, and a timeline range's name: entry 0%",
+              "name": "entity.other.keyframe-offset.css",
+              "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+            },
+            {
+              "include": "#block"
+            }
+          ]
+        }
+      ]
+    },
+    "property": {
+      "comment": "@property --x { … }, and its statement: @property --x <length>: 0px;",
+      "begin": "(?i)(@)property(?![\\w-])",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.at-rule.property.css"
+        },
+        "1": {
+          "name": "punctuation.definition.keyword.css"
+        }
+      },
+      "end": "(?=[{;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#comma"
+        },
+        {
+          "name": "variable.css",
+          "match": "--(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+        },
+        {
+          "name": "support.type.property-syntax.ccss",
+          "match": "(?i)<[a-z-]+>[+#]?|type\\([^(){};]*\\)"
+        },
+        {
+          "begin": ":",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.separator.key-value.css"
+            }
+          },
+          "end": "(?=[{;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#values"
+            }
+          ]
+        }
+      ]
+    },
+    "layer": {
+      "begin": "(?i)(@)layer(?![\\w-])",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.at-rule.layer.css"
+        },
+        "1": {
+          "name": "punctuation.definition.keyword.css"
+        }
+      },
+      "end": "(?=[{;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#comma"
+        },
+        {
+          "name": "variable.parameter.layer-name.css",
+          "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+        }
+      ]
+    },
+    "conditional": {
+      "begin": "(?i)(@)(?:container|media|supports)(?![\\w-])",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.at-rule.css"
+        },
+        "1": {
+          "name": "punctuation.definition.keyword.css"
+        }
+      },
+      "end": "(?=[{;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+      "patterns": [
+        {
+          "include": "#condition"
+        }
+      ]
+    },
+    "at-rule": {
+      "comment": "Any other: @font-face, @page :first, @scope (.a) to (.b)",
+      "begin": "(@)[A-Za-z-][\\w-]*",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.at-rule.css"
+        },
+        "1": {
+          "name": "punctuation.definition.keyword.css"
+        }
+      },
+      "end": "(?=[{;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+      "patterns": [
+        {
+          "include": "#condition"
+        }
+      ]
+    },
+    "condition": {
+      "comment": "What follows an at-rule's name: a media, container or supports condition, or a prelude.",
+      "patterns": [
+        {
+          "include": "#condition-parts"
+        },
+        {
+          "name": "support.constant.media.css",
+          "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+        }
+      ]
+    },
+    "condition-feature": {
+      "comment": "In its parentheses: (width > 20rem), (display: grid), and conditions again",
+      "patterns": [
+        {
+          "begin": "(?:(--(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)|(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*))\\s*(:)(?!:)",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.css"
+            },
+            "2": {
+              "name": "support.type.property-name.media.css"
+            },
+            "3": {
+              "name": "punctuation.separator.key-value.css"
+            }
+          },
+          "end": "(?=[){;}])|^(?=\\s*(?:[@&}]|\\.[A-Za-z_-]|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:(?!:)))",
+          "patterns": [
+            {
+              "include": "#bracketed"
+            }
+          ]
+        },
+        {
+          "include": "#condition-parts"
+        },
+        {
+          "name": "keyword.operator.comparison.css",
+          "match": "<=|>=|[<>=]"
+        },
+        {
+          "name": "support.type.property-name.media.css",
+          "match": "-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+        }
+      ]
+    },
+    "condition-parts": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#comma"
+        },
+        {
+          "include": "#url"
+        },
+        {
+          "name": "keyword.operator.logical.css",
+          "match": "(?i)(?<![\\w-])(?:and|not|only|or|to)(?![\\w-])"
+        },
+        {
+          "begin": "(?i)(?<![\\w-])(selector)(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.misc.css"
+            },
+            "2": {
+              "name": "punctuation.section.function.begin.bracket.round.css"
+            }
+          },
+          "end": "(\\))|(?=[{;}])|^(?=\\s*(?:@|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:\\s))",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.function.end.bracket.round.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#selector-parts"
+            }
+          ]
+        },
+        {
+          "begin": "(-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*)?(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.misc.css"
+            },
+            "2": {
+              "name": "punctuation.definition.condition.begin.bracket.round.css"
+            }
+          },
+          "end": "(\\))|(?=[{;}])|^(?=\\s*(?:@|-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*\\s*:\\s))",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.condition.end.bracket.round.css"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#condition-feature"
+            }
+          ]
+        },
+        {
+          "name": "entity.other.attribute-name.class.css",
+          "match": "(\\.)-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.entity.css"
+            }
+          }
+        },
+        {
+          "name": "entity.other.attribute-name.pseudo-class.css",
+          "match": "(:)-{0,2}(?:[A-Za-z_]|[^\\x00-\\x7F]|\\\\.)(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.entity.css"
+            }
+          }
+        },
+        {
+          "name": "variable.css",
+          "match": "--(?:[\\w-]|[^\\x00-\\x7F]|\\\\.)*"
+        },
+        {
+          "include": "#numbers"
+        }
+      ]
+    }
+  }
+}

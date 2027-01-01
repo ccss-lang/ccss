@@ -1,0 +1,26 @@
+// The `colors` axis's `gruvbox` variant: Pavel Pertsev's Gruvbox (github.com/morhetz/gruvbox), its
+// cream and brown for the page and its colors for code. Light's class, variant and option and dark's
+// keyword are moved a little from Gruvbox's own, to a contrast of 4.6 on a code panel. A file of its
+// own, so its CSS is a chunk of its own, loaded when the variant is first applied.
+
+@colors[gruvbox] {
+  --light-surface: #fbf1c7;
+  --light-raised: #f2e5bc;
+  --light-text: #3c3836;
+  --light-muted: #665c54;
+  --light-code-keyword: #9d0006;
+  --light-code-class: #945700;
+  --light-code-variant: #37704e;
+  --light-code-option: #6d6800;
+  --light-code-value: #8f3f71;
+
+  --dark-surface: #282828;
+  --dark-raised: #32302f;
+  --dark-text: #ebdbb2;
+  --dark-muted: #a89984;
+  --dark-code-keyword: #ff6951;
+  --dark-code-class: #fabd2f;
+  --dark-code-variant: #8ec07c;
+  --dark-code-option: #b8bb26;
+  --dark-code-value: #d3869b;
+}

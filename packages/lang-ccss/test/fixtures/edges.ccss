@@ -1,0 +1,99 @@
+// Syntax an editor grammar can get wrong, or once did. The compiler parses this file (its classes
+// aren't there to build), and both grammars read it with no error: corpus.test.ts here, and
+// tree-sitter-ccss/tests/corpus.rs.
+
+@property --slider-fill {}
+@property --len <length>: 0px;
+@property --lens <length>#: 1px, 2px;
+@property --size type(<length> | auto): auto;
+@property --any;
+@property --empty: ;
+@property --a, --b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: red;
+}
+
+@layer base {
+  :root,
+  html {
+    margin: 0;
+  }
+}
+
+@palette[x] {
+  --image: url(//host/a.png);
+  --data: url(data:image/png;base64,AA//BB);
+  --empty: ;
+  --lines: [a//b] 1fr [end];
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url(inter.woff2) format("woff2"), url("//host/inter.woff");
+  unicode-range: U+0025-00FF, U+26;
+}
+
+@supports (display: grid) {
+  .grid {
+    display: grid;
+  }
+}
+
+@keyframes spin {
+  0%, 9.52% { opacity: 0.5; }
+  to { rotate: 1turn; }
+}
+
+a[href^="//"],
+a[target=_blank i],
+p {
+  color: red;
+}
+
+.page.page .sm\:wide > ul li:nth-child(2n + 1) ~ p {
+  margin: -1px +.5em 1e3px calc(100% - 2 * var(--gap, 4px));
+}
+
+.field {
+  content: "// no comment";
+  background: url(//host/b.png) no-repeat; // a comment
+  --note: "/* no comment */";
+  color: #FFF !important;
+
+  @compose {
+    w-1/2;
+    content-['//']; /* a comment */
+    bg-brand/50/* one straight after */;
+  }
+
+  &:has(:focus-visible, > .icon):not([data-shown="false"]),
+  .list:lang(en, de)::part(tab) & {
+    color: blue;
+  }
+
+  @container panel (width > 20rem) {
+    @supports not (color: lab(0 0 0)) {
+      &:hover {
+        color: green;
+      }
+    }
+  }
+
+  @variants {
+    s {
+      m { gap: 0 }
+      l {
+        &:hover { gap: 1px }
+      }
+    }
+    @compound {
+      s[m] {
+        &:focus { gap: 2px }
+      }
+    }
+    b {
+      true { color: red }
+    }
+  }
+}

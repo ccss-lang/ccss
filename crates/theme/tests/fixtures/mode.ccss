@@ -1,0 +1,250 @@
+/* The roles, worked out from a palette's ten seeds (palette.ccss): the same formulas for every
+   palette, a set for each mode, in CSS's own color functions, color-mix() in OKLab and relative
+   oklch().
+
+   Tones: accent, info, success, warning, error and neutral each have the same five levels, so a
+   control written against one tone works in all six:
+     --T-solid     dots, icons, a switch, a solid button
+     --T-text      text in the tone
+     --T-fill      a banner's or badge's ground
+     --T-border    its outline
+     --T-contrast  text and icons on the solid: white or black, by its lightness */
+
+@mode[dark] {
+  /* Meanings: which hue means what (a palette may say otherwise) */
+  --accent: var(--blue);  /* what's chosen, on, or in focus */
+  --error: var(--red);  /* failed, invalid, destructive */
+  --warning: var(--orange);  /* may fail; needs attention soon */
+  --success: var(--green);  /* done, passed, on */
+  --info: var(--cyan);  /* worth knowing; nothing wrong */
+  /* no meaning: the palette's grey */
+  --neutral: color-mix(in oklab, var(--foreground) 55%, var(--background));
+  --highlight: color-mix(in oklab, var(--yellow) 35%, transparent);  /* search matches, marked text */
+  --selection: color-mix(in oklab, var(--accent-solid) 35%, transparent);  /* under what's selected */
+  --focus: var(--accent-solid);  /* the focus ring */
+
+  /* Text: steps of the foreground, translucent so they read on any ground */
+  --text: var(--foreground);  /* body text, labels */
+  /* values, captions, second lines (4.5:1) */
+  --text-muted: color-mix(in oklab, var(--foreground) 72%, transparent);
+  /* hints, placeholders, timestamps (3:1) */
+  --text-subtle: color-mix(in oklab, var(--foreground) 52%, transparent);
+  --text-disabled: color-mix(in oklab, var(--foreground) 36%, transparent);  /* what can't be used now */
+
+  /* Fills */
+  --fill-subtle: color-mix(in oklab, var(--foreground) 5%, transparent);  /* a quiet well */
+  --fill: color-mix(in oklab, var(--foreground) 9%, transparent);  /* rows, buttons */
+  /* tracks, hover, an unchosen segment */
+  --fill-strong: color-mix(in oklab, var(--foreground) 16%, transparent);
+
+  /* Borders */
+  --border-subtle: color-mix(in oklab, var(--foreground) 10%, transparent);  /* separators */
+  --border: color-mix(in oklab, var(--foreground) 18%, transparent);  /* outlines */
+  --border-strong: color-mix(in oklab, var(--foreground) 42%, transparent);  /* a field's edge (3:1) */
+
+  /* Surfaces: opaque grounds */
+  --surface: var(--background);  /* an opaque page's ground */
+  /* an opaque menu or popover */
+  --surface-raised: color-mix(in oklab, var(--foreground) 8%, var(--background));
+
+  /* The accent tone */
+  --accent-solid: oklch(from var(--accent) max(l, 0.62) c h);
+  --accent-text: oklch(from var(--accent) max(l, 0.82) c h);
+  --accent-fill: color-mix(in oklab, var(--accent-solid) 16%, transparent);
+  --accent-border: color-mix(in oklab, var(--accent-solid) 45%, transparent);
+  --accent-contrast: oklch(from var(--accent-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* The info tone */
+  --info-solid: oklch(from var(--info) max(l, 0.62) c h);
+  --info-text: oklch(from var(--info) max(l, 0.82) c h);
+  --info-fill: color-mix(in oklab, var(--info-solid) 16%, transparent);
+  --info-border: color-mix(in oklab, var(--info-solid) 45%, transparent);
+  --info-contrast: oklch(from var(--info-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* The success tone */
+  --success-solid: oklch(from var(--success) max(l, 0.62) c h);
+  --success-text: oklch(from var(--success) max(l, 0.82) c h);
+  --success-fill: color-mix(in oklab, var(--success-solid) 16%, transparent);
+  --success-border: color-mix(in oklab, var(--success-solid) 45%, transparent);
+  --success-contrast: oklch(from var(--success-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* The warning tone */
+  --warning-solid: oklch(from var(--warning) max(l, 0.62) c h);
+  --warning-text: oklch(from var(--warning) max(l, 0.82) c h);
+  --warning-fill: color-mix(in oklab, var(--warning-solid) 16%, transparent);
+  --warning-border: color-mix(in oklab, var(--warning-solid) 45%, transparent);
+  --warning-contrast: oklch(from var(--warning-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* The error tone */
+  --error-solid: oklch(from var(--error) max(l, 0.62) c h);
+  --error-text: oklch(from var(--error) max(l, 0.82) c h);
+  --error-fill: color-mix(in oklab, var(--error-solid) 16%, transparent);
+  --error-border: color-mix(in oklab, var(--error-solid) 45%, transparent);
+  --error-contrast: oklch(from var(--error-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* The neutral tone */
+  --neutral-solid: oklch(from var(--neutral) max(l, 0.62) c h);
+  --neutral-text: oklch(from var(--neutral) max(l, 0.82) c h);
+  --neutral-fill: color-mix(in oklab, var(--neutral-solid) 16%, transparent);
+  --neutral-border: color-mix(in oklab, var(--neutral-solid) 45%, transparent);
+  --neutral-contrast: oklch(from var(--neutral-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* Overlays */
+  --overlay-opacity: 50%;  /* how much of its color it carries */
+  /* its color: the palette's ground (raised a little in dark, as an opaque menu) */
+  --overlay-ground: color-mix(in oklab, var(--foreground) 8%, var(--background));
+  /* that color at that strength */
+  --overlay-tint: color-mix(in oklab, var(--overlay-ground) var(--overlay-opacity), transparent);
+  --overlay-edge: color-mix(in oklab, var(--blue) 25%, var(--foreground));  /* what its edges reflect */
+  /* under a page that gives none of its own */
+  --overlay-page-tint: color-mix(in oklab, var(--background) 80%, transparent);
+
+  /* Controls */
+  --control-text: var(--text);
+  --control-row: var(--fill);
+  --control-accent: var(--accent-solid);
+  --switch-on: var(--success-solid);
+  --switch-off: var(--fill-strong);
+  --thumb: white;
+
+  /* Code */
+  --code-foreground: var(--text);
+  --code-background: var(--background);
+  --code-cursor: var(--text);
+  --code-selection: var(--selection);
+  --code-black: color-mix(in oklab, var(--foreground) 15%, var(--background));
+  --code-red: var(--red);
+  --code-green: var(--green);
+  --code-yellow: var(--yellow);
+  --code-blue: var(--blue);
+  --code-magenta: var(--magenta);
+  --code-cyan: var(--cyan);
+  --code-white: color-mix(in oklab, var(--foreground) 80%, var(--background));
+  --code-bright-black: color-mix(in oklab, var(--foreground) 56%, var(--background));
+  --code-bright-red: color-mix(in oklab, var(--code-red) 75%, var(--foreground));
+  --code-bright-green: color-mix(in oklab, var(--code-green) 75%, var(--foreground));
+  --code-bright-yellow: color-mix(in oklab, var(--code-yellow) 75%, var(--foreground));
+  --code-bright-blue: color-mix(in oklab, var(--code-blue) 75%, var(--foreground));
+  --code-bright-magenta: color-mix(in oklab, var(--code-magenta) 75%, var(--foreground));
+  --code-bright-cyan: color-mix(in oklab, var(--code-cyan) 75%, var(--foreground));
+  --code-bright-white: var(--foreground);
+}
+
+@mode[light] {
+  /* Meanings: which hue means what (a palette may say otherwise) */
+  --accent: var(--blue);  /* what's chosen, on, or in focus */
+  --error: var(--red);  /* failed, invalid, destructive */
+  --warning: var(--orange);  /* may fail; needs attention soon */
+  --success: var(--green);  /* done, passed, on */
+  --info: var(--cyan);  /* worth knowing; nothing wrong */
+  /* no meaning: the palette's grey */
+  --neutral: color-mix(in oklab, var(--foreground) 55%, var(--background));
+  --highlight: color-mix(in oklab, var(--yellow) 35%, transparent);  /* search matches, marked text */
+  --selection: color-mix(in oklab, var(--accent-solid) 35%, transparent);  /* under what's selected */
+  --focus: var(--accent-solid);  /* the focus ring */
+
+  /* Text: steps of the foreground, translucent so they read on any ground */
+  --text: var(--foreground);  /* body text, labels */
+  /* values, captions, second lines (4.5:1) */
+  --text-muted: color-mix(in oklab, var(--foreground) 80%, transparent);
+  /* hints, placeholders, timestamps (3:1) */
+  --text-subtle: color-mix(in oklab, var(--foreground) 62%, transparent);
+  --text-disabled: color-mix(in oklab, var(--foreground) 40%, transparent);  /* what can't be used now */
+
+  /* Fills */
+  --fill-subtle: color-mix(in oklab, var(--foreground) 5%, transparent);  /* a quiet well */
+  --fill: color-mix(in oklab, var(--foreground) 9%, transparent);  /* rows, buttons */
+  /* tracks, hover, an unchosen segment */
+  --fill-strong: color-mix(in oklab, var(--foreground) 16%, transparent);
+
+  /* Borders */
+  --border-subtle: color-mix(in oklab, var(--foreground) 10%, transparent);  /* separators */
+  --border: color-mix(in oklab, var(--foreground) 18%, transparent);  /* outlines */
+  --border-strong: color-mix(in oklab, var(--foreground) 62%, transparent);  /* a field's edge (3:1) */
+
+  /* Surfaces: opaque grounds */
+  --surface: var(--background);  /* an opaque page's ground */
+  --surface-raised: color-mix(in oklab, white 70%, var(--background));  /* an opaque menu or popover */
+
+  /* The accent tone */
+  --accent-solid: oklch(from var(--accent) min(l, 0.54) c h);
+  --accent-text: oklch(from var(--accent) min(l, 0.43) c h);
+  --accent-fill: color-mix(in oklab, var(--accent-solid) 16%, transparent);
+  --accent-border: color-mix(in oklab, var(--accent-solid) 45%, transparent);
+  --accent-contrast: oklch(from var(--accent-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* The info tone */
+  --info-solid: oklch(from var(--info) min(l, 0.54) c h);
+  --info-text: oklch(from var(--info) min(l, 0.43) c h);
+  --info-fill: color-mix(in oklab, var(--info-solid) 16%, transparent);
+  --info-border: color-mix(in oklab, var(--info-solid) 45%, transparent);
+  --info-contrast: oklch(from var(--info-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* The success tone */
+  --success-solid: oklch(from var(--success) min(l, 0.54) c h);
+  --success-text: oklch(from var(--success) min(l, 0.43) c h);
+  --success-fill: color-mix(in oklab, var(--success-solid) 16%, transparent);
+  --success-border: color-mix(in oklab, var(--success-solid) 45%, transparent);
+  --success-contrast: oklch(from var(--success-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* The warning tone */
+  --warning-solid: oklch(from var(--warning) min(l, 0.54) c h);
+  --warning-text: oklch(from var(--warning) min(l, 0.43) c h);
+  --warning-fill: color-mix(in oklab, var(--warning-solid) 16%, transparent);
+  --warning-border: color-mix(in oklab, var(--warning-solid) 45%, transparent);
+  --warning-contrast: oklch(from var(--warning-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* The error tone */
+  --error-solid: oklch(from var(--error) min(l, 0.54) c h);
+  --error-text: oklch(from var(--error) min(l, 0.43) c h);
+  --error-fill: color-mix(in oklab, var(--error-solid) 16%, transparent);
+  --error-border: color-mix(in oklab, var(--error-solid) 45%, transparent);
+  --error-contrast: oklch(from var(--error-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* The neutral tone */
+  --neutral-solid: oklch(from var(--neutral) min(l, 0.54) c h);
+  --neutral-text: oklch(from var(--neutral) min(l, 0.43) c h);
+  --neutral-fill: color-mix(in oklab, var(--neutral-solid) 16%, transparent);
+  --neutral-border: color-mix(in oklab, var(--neutral-solid) 45%, transparent);
+  --neutral-contrast: oklch(from var(--neutral-solid) clamp(0, (0.58 - l) * 1000, 1) 0 0);
+
+  /* Overlays */
+  --overlay-opacity: 55%;  /* how much of its color it carries */
+  /* its color: the palette's ground (raised a little in dark, as an opaque menu) */
+  --overlay-ground: var(--background);
+  /* that color at that strength */
+  --overlay-tint: color-mix(in oklab, var(--overlay-ground) var(--overlay-opacity), transparent);
+  --overlay-edge: white;  /* what its edges reflect */
+  /* under a page that gives none of its own */
+  --overlay-page-tint: color-mix(in oklab, var(--background) 80%, transparent);
+
+  /* Controls */
+  --control-text: var(--text);
+  --control-row: var(--fill);
+  --control-accent: var(--accent-solid);
+  --switch-on: var(--success-solid);
+  --switch-off: var(--fill-strong);
+  --thumb: white;
+
+  /* Code */
+  --code-foreground: var(--text);
+  --code-background: var(--background);
+  --code-cursor: var(--text);
+  --code-selection: var(--selection);
+  --code-black: color-mix(in oklab, var(--foreground) 15%, var(--background));
+  --code-red: oklch(from var(--red) min(l, 0.5) c h);
+  --code-green: oklch(from var(--green) min(l, 0.5) c h);
+  --code-yellow: oklch(from var(--yellow) min(l, 0.5) c h);
+  --code-blue: oklch(from var(--blue) min(l, 0.5) c h);
+  --code-magenta: oklch(from var(--magenta) min(l, 0.5) c h);
+  --code-cyan: oklch(from var(--cyan) min(l, 0.5) c h);
+  --code-white: color-mix(in oklab, var(--foreground) 80%, var(--background));
+  --code-bright-black: color-mix(in oklab, var(--foreground) 68%, var(--background));
+  --code-bright-red: color-mix(in oklab, var(--code-red) 75%, var(--foreground));
+  --code-bright-green: color-mix(in oklab, var(--code-green) 75%, var(--foreground));
+  --code-bright-yellow: color-mix(in oklab, var(--code-yellow) 75%, var(--foreground));
+  --code-bright-blue: color-mix(in oklab, var(--code-blue) 75%, var(--foreground));
+  --code-bright-magenta: color-mix(in oklab, var(--code-magenta) 75%, var(--foreground));
+  --code-bright-cyan: color-mix(in oklab, var(--code-cyan) 75%, var(--foreground));
+  --code-bright-white: var(--foreground);
+}

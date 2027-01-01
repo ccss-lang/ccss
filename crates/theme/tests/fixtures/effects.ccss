@@ -1,0 +1,31 @@
+/* Effects: the blur, the edge and the shadow of a raised surface. Lengths are in px.
+
+     --effect-blur-through  how much of the heavy blur shows through, 0 to 1
+     --effect-sheen         the strength of the sheen
+     --effect-shadow        how dark the shadow is at its darkest */
+
+/* Soft: blurred over 18px, with a wide bevel and a thin edge. */
+@effects[soft] {
+  --effect-bevel: 18px;
+  --effect-curve: 0.6;
+  --effect-shadow-distance: 60px;
+  --effect-blur: 18px;
+  --effect-saturation: 1.3;
+  --effect-sheen: 0.12;
+  --effect-edge: 0.32;
+  --effect-shadow: 0.3;
+  --effect-blur-through: 0.5;
+}
+
+/* Sharp: barely blurred, with a brighter edge and a little more sheen. */
+@effects[sharp] {
+  --effect-bevel: 24px;
+  --effect-curve: 0.7;
+  --effect-shadow-distance: 60px;
+  --effect-blur: 3px;
+  --effect-saturation: 1.15;
+  --effect-sheen: 0.2;
+  --effect-edge: 0.45;
+  --effect-shadow: 0.3;
+  --effect-blur-through: 0.1;
+}

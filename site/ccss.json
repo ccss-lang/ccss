@@ -1,0 +1,4 @@
+{
+  "generators": { "tailwind": { "entry": "./src/styles/tailwind.css" } },
+  "themeAxes": { "palette": ["background", "color"] }
+}

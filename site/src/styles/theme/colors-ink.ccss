@@ -1,0 +1,29 @@
+// The `colors` axis's `ink` variant, the site's own: black and white, and code colors to go with them.
+// A theme is a surface, a text color, a tone between them for panels (`raised`) and one for smaller
+// text (`muted`), and a color for each part of code (src/styles/code-theme.js), all for light and for
+// dark; palette-light.ccss and palette-dark.ccss pick which. A file of its own, so its CSS is a chunk
+// of its own, loaded when the variant is first applied.
+//
+// The docs' code blocks have these colors as values in ec.config.mjs.
+
+@colors[ink] {
+  --light-surface: #f6f6f6;
+  --light-raised: #ffffff;
+  --light-text: #0d0d0d;
+  --light-muted: #5a5a5a;
+  --light-code-keyword: #b23a0e;
+  --light-code-class: #855b00;
+  --light-code-variant: #0b6e62;
+  --light-code-option: #4b6a00;
+  --light-code-value: #2a6378;
+
+  --dark-surface: #0d0d0d;
+  --dark-raised: #181818;
+  --dark-text: #f2f2f2;
+  --dark-muted: #a0a0a0;
+  --dark-code-keyword: #ff8f6b;
+  --dark-code-class: #f5c451;
+  --dark-code-variant: #5fd0b5;
+  --dark-code-option: #a9d672;
+  --dark-code-value: #8cc6d8;
+}

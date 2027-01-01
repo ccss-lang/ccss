@@ -1,0 +1,159 @@
+/* Palettes, a dark and a light of each: ten colors, as a terminal color scheme's are, from which
+   mode.ccss works out the rest.
+
+     --background, --foreground   the ground and the text
+     --red, --orange, --yellow, --green, --cyan, --blue, --purple, --magenta
+                                  eight hues, named for what they are (base16's eight accents)
+
+   A palette may set any of mode.ccss's properties too, and one of its own:
+     --pattern   what's drawn behind the page: dots, or url("a picture") */
+
+/* Cobalt: Dracula's hues on a near-black ground, with a blue added; and its light. */
+@palette[cobalt-dark] {
+  --background: #0a0a0a;
+  --foreground: #f0f0f0;
+  --red: #ff5555;
+  --orange: #ffb86c;
+  --yellow: #f1fa8c;
+  --green: #50fa7b;
+  --cyan: #8be9fd;
+  --blue: #7aa2f7;
+  --purple: #bd93f9;
+  --magenta: #ff79c6;
+
+  --accent: var(--purple);
+  --pattern: dots;
+}
+
+@palette[cobalt-light] {
+  --background: #f5f5f5;
+  --foreground: #2f2f2f;
+  --red: #fa6781;
+  --orange: #fea642;
+  --yellow: #ffc94d;
+  --green: #59b292;
+  --cyan: #92eeff;
+  --blue: #4f8ff7;
+  --purple: #b785ff;
+  --magenta: #ff74ac;
+
+  --accent: var(--purple);
+  --pattern: dots;
+}
+
+/* Dracula, as its spec gives it (draculatheme.com/spec), and Alucard, its light. Dracula has no blue:
+   its terminal uses purple, so this does too. Its statuses are the spec's functional colors (the
+   same in both), which it keeps apart from the hues it uses for code, as the roles keep meanings
+   apart from seeds; its selection and comment colors are its own. */
+@palette[dracula-dark] {
+  --background: #282a36;
+  --foreground: #f8f8f2;
+  --red: #ff5555;
+  --orange: #ffb86c;
+  --yellow: #f1fa8c;
+  --green: #50fa7b;
+  --cyan: #8be9fd;
+  --blue: #bd93f9;
+  --purple: #bd93f9;
+  --magenta: #ff79c6;
+
+  --accent: var(--purple);
+  --error: #de5735;
+  --warning: #a39514;
+  --success: #089108;
+  --info: #0081d6;
+  --focus: #815cd6;
+  --selection: #44475a;
+  --term-bright-black: #6272a4;
+  --pattern: dots;
+}
+
+@palette[dracula-light] {
+  --background: #fffbeb;
+  --foreground: #1f1f1f;
+  --red: #cb3a2a;
+  --orange: #a34d14;
+  --yellow: #846e15;
+  --green: #14710a;
+  --cyan: #036a96;
+  --blue: #644ac9;
+  --purple: #644ac9;
+  --magenta: #a3144d;
+
+  --accent: var(--purple);
+  --error: #de5735;
+  --warning: #a39514;
+  --success: #089108;
+  --info: #0081d6;
+  --focus: #815cd6;
+  --selection: #cfcfde;
+  --term-bright-black: #6c664b;
+  --pattern: dots;
+}
+
+/* Solarized (ethanschoonover.com/solarized), as it is: the same eight hues in both modes. Its own
+   text is under 4.5:1 on its ground, so its muted text is too: the levels are only as good as the
+   seeds. */
+@palette[solarized-dark] {
+  --background: #002b36;
+  --foreground: #839496;
+  --red: #dc322f;
+  --orange: #cb4b16;
+  --yellow: #b58900;
+  --green: #859900;
+  --cyan: #2aa198;
+  --blue: #268bd2;
+  --purple: #6c71c4;
+  --magenta: #d33682;
+
+  --pattern: dots;
+}
+
+@palette[solarized-light] {
+  --background: #fdf6e3;
+  --foreground: #657b83;
+  --red: #dc322f;
+  --orange: #cb4b16;
+  --yellow: #b58900;
+  --green: #859900;
+  --cyan: #2aa198;
+  --blue: #268bd2;
+  --purple: #6c71c4;
+  --magenta: #d33682;
+
+  --pattern: dots;
+}
+
+/* Gruvbox (github.com/morhetz/gruvbox), as it is: warm, with its own light hues; its purple stands in
+   for magenta, and its accent is its orange. */
+@palette[gruvbox-dark] {
+  --background: #282828;
+  --foreground: #ebdbb2;
+  --red: #fb4934;
+  --orange: #fe8019;
+  --yellow: #fabd2f;
+  --green: #b8bb26;
+  --cyan: #8ec07c;
+  --blue: #83a598;
+  --purple: #d3869b;
+  --magenta: #d3869b;
+
+  --accent: var(--orange);
+  --pattern: dots;
+}
+
+@palette[gruvbox-light] {
+  --background: #fbf1c7;
+  --foreground: #3c3836;
+  --red: #9d0006;
+  --orange: #af3a03;
+  --yellow: #b57614;
+  --green: #79740e;
+  --cyan: #427b58;
+  --blue: #076678;
+  --purple: #8f3f71;
+  --magenta: #8f3f71;
+
+  --accent: var(--orange);
+  --pattern: dots;
+}

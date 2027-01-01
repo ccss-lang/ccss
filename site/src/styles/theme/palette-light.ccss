@@ -1,0 +1,24 @@
+// The `palette` axis's `light` variant: a file of its own, so its CSS is a chunk of its own,
+// loaded when the variant is first applied.
+//
+// Takes the light half of the theme the `colors` axis picked, and mixes the rest of the page's tones
+// from its surface and text.
+
+@palette[light] {
+  --surface: var(--light-surface);
+  --surface-raised: var(--light-raised);
+  --surface-sunken: color-mix(in oklch, var(--text) 7%, var(--surface-raised));
+  --text: var(--light-text);
+  --text-muted: var(--light-muted);
+  --border: color-mix(in oklch, var(--text) 16%, var(--surface));
+  --lit: var(--surface-raised);
+  --code-keyword: var(--light-code-keyword);
+  --code-class: var(--light-code-class);
+  --code-variant: var(--light-code-variant);
+  --code-option: var(--light-code-option);
+  --code-value: var(--light-code-value);
+
+  /* toast */
+  --toast-background: var(--text);
+  --toast-color: var(--surface);
+}

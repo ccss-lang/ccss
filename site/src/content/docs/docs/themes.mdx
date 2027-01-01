@@ -1,0 +1,113 @@
+---
+title: Themes
+description: Sets of custom properties, switched while the page runs.
+---
+
+import ThemeBoot from "../../../components/ThemeBoot.astro"
+import ThemeDemo from "../../../components/ThemeDemo.astro"
+
+A theme is a set of custom properties you can switch. Themes are grouped into axes: `palette` here has two,
+`light` and `dark`. Each is a variant of its axis, and is a block of the properties it sets:
+
+```ccss title="src/theme.ccss"
+@palette[light] {
+  --surface: #ffffff;
+  --text: #1d1d1f;
+}
+
+@palette[dark] {
+  --surface: #1d1d1f;
+  --text: #f5f5f7;
+}
+```
+
+Classes read them with `var(--text)`. To switch, apply a variant:
+
+```ts
+import { theme } from "virtual:ccss-themes"
+
+await theme.apply("palette", "dark")
+```
+
+| | |
+|---|---|
+| `theme.apply(axis, variant)` | Loads the variant's CSS if it isn't loaded, then switches to it. |
+| `theme.current(axis)` | The variant in use. |
+| `theme.subscribe(listener)` | Calls `listener(axis, variant)` at each change. Returns a function that stops it. |
+
+You can have as many axes as you like, and each switches on its own.
+
+## Try it
+
+Two of this site's theme axes, and a custom property:
+
+{/* not-content: Starlight's markdown styles (heading colors, spacing between elements) stay out of the demo. */}
+<div class="not-content">
+  <ThemeBoot />
+  <ThemeDemo />
+</div>
+
+## The first frame
+
+`theme.apply` runs once the page's JavaScript has loaded, so on its own the page would first
+appear without a theme. To prevent that, name the variants a page can start in:
+
+```ts title="vite.config.ts"
+ccss({
+  themes: {
+    palette: {
+      default: "light",
+      light: "light",
+      dark: "dark",
+      storageKey: "palette",
+    },
+  },
+})
+```
+
+A script in the page's `<head>` then picks the variant before anything is painted. It takes the first
+of these that exists:
+
+1. the visitor's last choice, kept in `localStorage` under `storageKey`
+2. `light` or `dark`, as the visitor's system prefers
+3. `default`
+
+Only `default` is required. Without a `storageKey`, the choice isn't kept. `theme.apply` stores each new
+choice for you.
+
+The plugin adds the script to Vite's own HTML pages, with the nonce from `html.cspNonce` if you set one.
+Where something else writes the HTML, import `virtual:ccss-themes` in the client's entry, and put its
+`themeScript` at the start of the `<head>` yourself:
+
+```tsx
+import { themeScript } from "virtual:ccss-themes"
+
+<script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
+```
+
+[Rendering on a server](/docs/frameworks/#rendering-on-a-server) has this for Astro, React Router,
+SvelteKit, SolidStart and Nuxt.
+
+## Loading less
+
+Each file's theme blocks are loaded together, the first time one of them is applied. To load only the
+variant in use, give each variant a file of its own.
+
+Properties that never change go in `@constants`, which is always loaded:
+
+```ccss
+@constants {
+  --radius: 6px;
+}
+```
+
+## Types
+
+The axes and variants are typed too, so `theme.apply("palette", "sepia")` is a type error. Bring the types
+in with one line:
+
+```ts title="src/vite-env.d.ts"
+/// <reference path="../node_modules/.cache/vite-plugin-ccss/types/ccss-themes.d.ts" />
+```
+
+For a component with colors of its own, see [theme variables](/docs/theme-variables/).

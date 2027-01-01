@@ -1,0 +1,8 @@
+/* What ccss.json names as Tailwind's entry, for the utilities the landing page's examples compose. No
+   page loads it. The two radii follow the theme demo's corners. */
+@import "tailwindcss";
+
+@theme {
+  --radius-lg: calc(0.5rem * var(--corners));
+  --radius-xl: calc(0.75rem * var(--corners));
+}

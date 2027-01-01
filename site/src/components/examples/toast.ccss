@@ -1,0 +1,13 @@
+.toast {
+  @inject {
+    background;
+    color;
+  }
+
+  @compose {
+    px-5;
+    py-3;
+    rounded-lg;
+    shadow-lg;
+  }
+}

@@ -1,0 +1,38 @@
+.button {
+  border: 1px solid #000;
+  border-radius: 4px;
+  font-size: 1rem;
+  background: var(--bg-primary);
+  color: #dfdfdf;
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 2px solid yellow;
+  }
+  @variants {
+    style {
+      primary {
+        color: purple;
+      }
+      secondary {
+	color: white;
+	background: purple;
+      }
+    }
+    intent {
+	action {
+	  color: red;
+	}
+	link {
+	  color: blue;
+	}
+    }
+    @compound {
+      style[primary],
+      intent[action] {
+         font-size: 200%;
+      }
+    }
+  }
+}

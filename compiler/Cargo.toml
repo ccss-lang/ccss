@@ -1,0 +1,30 @@
+[package]
+name = "ccss"
+description = "A compiler for a CSS superset that generates atomic utility classes and typed TypeScript resolvers"
+version = "0.1.0"
+edition = "2024"
+license.workspace = true
+publish = false
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# The theme-block language's one parser (theme blocks are read with it; see lib.rs).
+ccss-theme = { path = "../crates/theme" }
+pest = { workspace = true }
+pest_derive = { workspace = true }
+thiserror = { workspace = true }
+indexmap = { workspace = true }
+lightningcss = { workspace = true }
+seahash = { workspace = true }
+# For ccss.json, package.json and the language server's messages. Lightning CSS brings both in
+# anyway. The language server's framing is written here, with no lsp-server or lsp-types crate.
+serde = "1"
+serde_json = "1"
+
+[lib]
+name = "ccss_compiler"
+
+[[bin]]
+name = "ccss"
+path = "src/main.rs"

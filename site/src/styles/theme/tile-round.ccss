@@ -1,0 +1,15 @@
+// The `tile` axis's `round` variant: a circle, as a typewriter's keys are. Its height is a tile's
+// width, its radius half of that, and its letter small enough to clear the edge. A file of its own,
+// so its CSS is a chunk of its own.
+
+@tile[round] {
+  --tile-fill: var(--lit);
+  --tile-text: var(--text);
+  --tile-edge: var(--text);
+  --tile-radius: 0.53em;
+  --tile-height: 1.06em;
+  --tile-letter: 0.8;
+  --tile-font: var(--font-mono);
+  --tile-weight: 600;
+  --tile-case: none;
+}

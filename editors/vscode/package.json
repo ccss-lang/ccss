@@ -1,0 +1,130 @@
+{
+  "name": "ccss",
+  "displayName": "CCSS",
+  "description": "CCSS in VS Code: highlighting, and completion, errors, navigation, rename and formatting from the project's own ccss compiler",
+  "version": "0.1.0",
+  "publisher": "ccss",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ccss-lang/ccss.git",
+    "directory": "editors/vscode"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters"
+  ],
+  "keywords": [
+    "ccss",
+    "css",
+    "vite"
+  ],
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Until the workspace is trusted there's highlighting alone: the language server is the project's ccss compiler, a program in its node_modules.",
+      "restrictedConfigurations": [
+        "ccss.path"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Highlighting alone: the language server reads the project's files from disk."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "ccss",
+        "aliases": [
+          "CCSS",
+          "ccss"
+        ],
+        "extensions": [
+          ".ccss"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ccss",
+        "scopeName": "source.css.ccss",
+        "path": "./syntaxes/ccss.tmLanguage.json",
+        "tokenTypes": {
+          "meta.function.url string.quoted": "other"
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[ccss]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2
+      }
+    },
+    "commands": [
+      {
+        "command": "ccss.restart",
+        "category": "CCSS",
+        "title": "Restart Language Server"
+      },
+      {
+        "command": "ccss.showOutput",
+        "category": "CCSS",
+        "title": "Show Output"
+      }
+    ],
+    "configuration": {
+      "title": "CCSS",
+      "properties": {
+        "ccss.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "The ccss compiler to run as the language server: an absolute path, or one from the project's folder. When it's empty, it's the one the plugin runs: `CCSS_BINARY`'s, else the one installed in the project, else `ccss` on `PATH`."
+        },
+        "ccss.format.printWidth": {
+          "type": "integer",
+          "default": 80,
+          "minimum": 1,
+          "scope": "resource",
+          "markdownDescription": "The column past which the formatter breaks a comma-separated value into lines (`ccss --print-width`)."
+        },
+        "ccss.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "scope": "window",
+          "description": "Logs what VS Code and the language server send each other, in CCSS's output."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "vscode:prepublish": "node build.mjs --package"
+  },
+  "devDependencies": {
+    "@ccss-lang/compiler": "workspace:*",
+    "@types/node": "^25.6.0",
+    "@types/vscode": "1.95.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.0.0",
+    "vitest": "^4.1.12",
+    "vscode-languageclient": "^9.0.1",
+    "vscode-oniguruma": "^1.7.0",
+    "vscode-textmate": "^9.0.0"
+  }
+}

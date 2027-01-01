@@ -1,0 +1,26 @@
+id = "ccss"
+name = "CCSS"
+description = "CCSS: highlighting, and the language server of the project's own compiler."
+version = "0.1.0"
+schema_version = 1
+authors = ["Tragedy Labs <libraries@tragedylabs.org>"]
+repository = "https://github.com/ccss-lang/ccss"
+
+# The commit is the last to change the grammar: the queries here name its nodes.
+[grammars.ccss]
+repository = "https://github.com/ccss-lang/ccss"
+rev = "main"
+path = "tree-sitter-ccss"
+
+[language_servers.ccss]
+name = "CCSS"
+languages = ["CCSS"]
+
+[language_servers.ccss.language_ids]
+"CCSS" = "ccss"
+
+# src/installed.mjs, given the project's folder.
+[[capabilities]]
+kind = "process:exec"
+command = "node"
+args = ["--input-type=module", "--eval", "*", "*"]

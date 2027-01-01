@@ -1,0 +1,26 @@
+{
+  "name": "@ccss-lang/compiler-linux-arm64-gnu",
+  "version": "0.1.0",
+  "description": "The ccss compiler's binary for Linux arm64 (glibc)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ccss-lang/ccss.git",
+    "directory": "packages/platforms/linux-arm64-gnu"
+  },
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "libc": [
+    "glibc"
+  ],
+  "files": [
+    "bin/ccss"
+  ],
+  "scripts": {
+    "prepack": "node ../../../tools/prepack.mjs"
+  }
+}

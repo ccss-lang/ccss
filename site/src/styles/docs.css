@@ -1,0 +1,101 @@
+/* The docs' colors and type, on Starlight's own variables: black, white and grays, as in theme/ for
+   the landing page. Starlight's accent is the text's color here. Dark is Starlight's default. */
+
+:root {
+  --sl-font: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: "Martian Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --sl-color-white: #fff;
+  --sl-color-gray-1: #f2f2f2;
+  --sl-color-gray-2: #d6d6d6;
+  --sl-color-gray-3: #a0a0a0;
+  --sl-color-gray-4: #707070;
+  --sl-color-gray-5: #303030;
+  --sl-color-gray-6: #181818;
+  --sl-color-black: #0d0d0d;
+
+  --sl-color-accent-low: #262626;
+  --sl-color-accent: #8a8a8a;
+  --sl-color-accent-high: #f2f2f2;
+
+  --sl-color-orange-low: color-mix(in srgb, #ffa868 20%, #0d0d0d);
+  --sl-color-orange: #ffa868;
+  --sl-color-orange-high: color-mix(in srgb, #ffa868 85%, #fff);
+  --sl-color-green-low: color-mix(in srgb, #6fd6a8 20%, #0d0d0d);
+  --sl-color-green: #6fd6a8;
+  --sl-color-green-high: color-mix(in srgb, #6fd6a8 85%, #fff);
+  /* Starlight's blue, for a note, is the accent here, and its purple, for a tip, is the green. */
+  --sl-color-blue-low: var(--sl-color-accent-low);
+  --sl-color-blue: var(--sl-color-accent);
+  --sl-color-blue-high: var(--sl-color-accent-high);
+  --sl-color-purple-low: var(--sl-color-green-low);
+  --sl-color-purple: var(--sl-color-green);
+  --sl-color-purple-high: var(--sl-color-green-high);
+  --sl-color-red-low: color-mix(in srgb, #ff7a7a 20%, #0d0d0d);
+  --sl-color-red: #ff7a7a;
+  --sl-color-red-high: color-mix(in srgb, #ff7a7a 85%, #fff);
+
+  --sl-color-bg-nav: var(--sl-color-black);
+  --sl-color-bg-sidebar: var(--sl-color-black);
+  --sl-color-bg-inline-code: var(--sl-color-gray-6);
+  --sl-color-hairline-shade: #303030;
+}
+
+:root[data-theme="light"] {
+  --sl-color-white: #0d0d0d;
+  --sl-color-gray-1: #0d0d0d;
+  --sl-color-gray-2: #222222;
+  --sl-color-gray-3: #5a5a5a;
+  --sl-color-gray-4: #707070;
+  --sl-color-gray-5: #c4c4c4;
+  --sl-color-gray-6: #e4e4e4;
+  --sl-color-gray-7: #eeeeee;
+  --sl-color-black: #f6f6f6;
+
+  --sl-color-accent-low: #e4e4e4;
+  --sl-color-accent: #0d0d0d;
+  --sl-color-accent-high: #0d0d0d;
+
+  --sl-color-orange-low: color-mix(in srgb, #b8440a 14%, #f6f6f6);
+  --sl-color-orange: #b8440a;
+  --sl-color-orange-high: color-mix(in srgb, #b8440a 60%, #000);
+  --sl-color-green-low: color-mix(in srgb, #0b6e4f 14%, #f6f6f6);
+  --sl-color-green: #0b6e4f;
+  --sl-color-green-high: color-mix(in srgb, #0b6e4f 60%, #000);
+  --sl-color-red-low: color-mix(in srgb, #c62828 14%, #f6f6f6);
+  --sl-color-red: #c62828;
+  --sl-color-red-high: color-mix(in srgb, #c62828 60%, #000);
+
+  --sl-color-bg-inline-code: var(--sl-color-gray-6);
+  --sl-color-hairline-shade: #d2d2d2;
+}
+
+/* Headings in the tiles' typeface, a little narrower than it is drawn. */
+h1,
+.sl-markdown-content :is(h2, h3, h4),
+starlight-toc h2,
+mobile-starlight-toc summary {
+  font-family: var(--sl-font-mono);
+  font-stretch: 87.5%;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  /* A space as wide as a letter is too wide between a heading's words. */
+  word-spacing: -0.3em;
+}
+
+/* The name as the landing page has it. */
+.site-title {
+  color: var(--sl-color-white);
+  font-family: var(--sl-font-mono);
+  font-weight: 600;
+  font-size: 1.75rem;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+/* Code is narrower still, to keep as much on a line as a usual code font does. */
+code,
+.expressive-code pre,
+.expressive-code .title {
+  font-stretch: 85%;
+}

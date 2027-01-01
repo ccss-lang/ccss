@@ -1,0 +1,294 @@
+WHITESPACE = _{ " " | "\t" | "\n" | "\r\n" }
+COMMENT    = _{ "//" ~ (!"\n" ~ ANY)* | "/*" ~ (!"*/" ~ ANY)* ~ "*/" }
+
+ident = @{ (ASCII_ALPHA | "_") ~ (ASCII_ALPHANUMERIC | "-" | "_")* }
+
+// A single compose token: any non-whitespace char except ; { }, up to a comment.
+// Supports: focusRing, px-4, hover:bg-red-500, w-[12px], data-[selected=true]:bg-blue-500
+compose_token = @{ (!(" " | "\t" | "\n" | "\r" | ";" | "{" | "}" | "/*") ~ ANY)+ }
+// A block's last item may leave out its `;`, as a CSS block's last declaration may (`end`).
+compose_item  =  { compose_token ~ end }
+compose_block =  { "@compose" ~ "{" ~ compose_item* ~ "}" }
+
+// @inject { prop; prop; } — subscribes a scope to the theme. Each entry names a
+// CSS property (not a value); lowering mints a scoped variable --<component>-<prop>
+// and emits `prop: var(--…)`. Distinct from @compose, which lists class tokens.
+inject_item  = { ident ~ end }
+inject_block = { "@inject" ~ "{" ~ inject_item* ~ "}" }
+
+// Property keys: regular idents, vendor-prefixed ones (-webkit-foo) OR CSS custom
+// properties (--foo).
+property_key = @{ ("--" | "-")? ~ (ASCII_ALPHA | "_") ~ (ASCII_ALPHANUMERIC | "-" | "_")* }
+
+id_name    = { "#" ~ ident }
+class_name = { "." ~ ident }
+
+// Conditional selector: optional & followed by one or more pseudo-class/element
+// (:foo, ::foo) or attribute ([attr], [attr="val"]) segments. The & is unambiguous
+// since : and [ never start a property key, but is accepted for CSS familiarity.
+// Examples: :hover  ::before  [data-checked]  &:hover  &[data-invalid]:focus-within
+cond_sel = @{
+  "&"? ~ (
+    (":" ~ ":"? ~ (ASCII_ALPHA | "_") ~ (ASCII_ALPHANUMERIC | "-" | "_")*)
+    | ("[" ~ (!"]" ~ ANY)+ ~ "]")
+  )+
+}
+
+colon = _{ ":" }
+semi  = _{ ";" }
+// The end of a declaration or a list's item: its `;`, or, for a block's last, the block's `}`
+// (left for the block to read), as CSS reads a block (css-syntax-3, "consume a block's contents").
+end   = _{ semi | &"}" }
+
+// Atomic: quoted strings and `/* */` comments pass through as they are; everything else stops at
+// ; ! { }. A value holds no `//` comment: one can't start in a declaration (`checks::comments`).
+value         = @{ value_part+ }
+value_part    = _{ value_string | value_comment | (!(";" | "!" | "{" | "}") ~ ANY) }
+value_string  = _{ ("\"" ~ (!"\"" ~ ANY)* ~ "\"") | ("'" ~ (!"'" ~ ANY)* ~ "'") }
+value_comment = _{ "/*" ~ (!"*/" ~ ANY)* ~ "*/" }
+important = { "!important" }
+
+// A custom property may be empty (`--x: ;`): its value is then an empty token
+// list, which `var()` substitutes as nothing (lightningcss's light-dark() fallback
+// writes these). Other properties need a value. A block's last declaration may
+// leave out its `;` (`end`).
+property      = { (property_key ~ colon ~ value | &"--" ~ property_key ~ colon) ~ important? ~ end }
+property_list = { property* }
+
+// Pseudo/attribute block body: flat properties, @compose and @inject blocks, or nested
+// classes. A nested class under a pseudo is emitted as a descendant rule carrying the
+// pseudo context (`.card { &:hover { .icon { … } } }` → `.card:hover .icon { … }`).
+cond_sel_item  = _{ property | compose_block | inject_block | nested_record }
+cond_sel_block = {
+  cond_sel ~ "{" ~ cond_sel_item* ~ "}"
+}
+
+// Forms ccss doesn't have, read only to report each where it's written, with what to write
+// instead (`cut_form` in lib.rs): each rule reads the whole form, so the rest of the file still
+// parses. A keyword ends where a name would, so `@inputs[x] { … }` is a theme block.
+cut_name_kw = @{ ("@name" | "@input") ~ !(ASCII_ALPHANUMERIC | "-" | "_") }
+cut_name    = { cut_name_kw ~ ident }
+cut_use_kw  = @{ "@use" ~ !(ASCII_ALPHANUMERIC | "-" | "_") }
+cut_use     = { cut_use_kw ~ import_path_quoted ~ ";"? }
+cut_tokens_kw = @{ "@tokens" ~ !(ASCII_ALPHANUMERIC | "-" | "_") }
+cut_tokens    = { cut_tokens_kw ~ ("[" ~ theme_axis ~ "]")? ~ theme_body }
+
+// @import 'path';  (or "path") — declares a dependency on another .ccss file.
+// The path is captured verbatim *without* its surrounding quotes so consumers
+// see the raw filesystem path. The trailing semicolon is optional, mirroring
+// CSS's `@import` quirks.
+import_keyword     = _{ "@import" }
+import_path_sq     = @{ (!"'"  ~ !"\n" ~ ANY)* }
+import_path_dq     = @{ (!"\"" ~ !"\n" ~ ANY)* }
+import_path_quoted = _{ ("'"  ~ import_path_sq ~ "'") | ("\"" ~ import_path_dq ~ "\"") }
+import_field       = { import_keyword ~ import_path_quoted ~ ";"? }
+
+variant_selector = { ident ~ "[" ~ ident ~ "]" }
+
+compound_variant_selector = {
+  variant_selector ~ ("," ~ variant_selector)*
+}
+
+// A compound's body holds what a variant option's at-rule block holds: declarations,
+// state blocks, nested rules and at-rule blocks (same order of alternatives).
+compound_item = _{ cond_sel_block | property | media_block_inner | nested_css_rule }
+compound_variant_definition_block = {
+  compound_variant_selector ~ "{" ~ compound_item* ~ "}"
+}
+
+compound_variants_block = {
+  "@compound" ~ "{" ~ compound_variant_definition_block* ~ "}"
+}
+
+// Items allowed inside a variant option body: flat properties, conditional
+// selector blocks (:hover, [data-x]), @compose blocks, or nested CSS rules for complex
+// selectors (comma-grouped, combinators, :has(), etc.). Nested @variants are disallowed.
+// Order matters:
+//   1. cond_sel_block first: atomizable pseudo/attr selectors (e.g. :hover, [data-x]).
+//   2. property second: most items are declarations, so nested_css_rule isn't tried on each.
+//   3. compose_block before nested_css_rule: @compose must not be parsed as a selector.
+//   4. nested_record before nested_css_rule: a nested class is a descendant rule, as in
+//      CSS, that can hold @compose/@inject (one named for an id is read only to refuse it,
+//      `refused` in lib.rs); complex selectors stay CSS rules.
+//   5. media_block_inner before nested_css_rule: `@media`/`@supports`/`@container` must not be
+//      parsed as a selector.
+//   6. nested_css_rule last: catches comma-grouped, combinator, or element selectors.
+variant_option_item = _{ cond_sel_block | property | compose_block | inject_block | nested_record | media_block_inner | nested_css_rule }
+variant_option_block = { ident ~ "{" ~ variant_option_item* ~ "}" }
+// `purple: { … }`, an option's name followed by a `:`, which ccss doesn't take: read whole only
+// to report it (`cut_form` in lib.rs), from the transformer, since it's nested.
+cut_option_colon = { ident ~ ":" ~ "{" ~ variant_option_item* ~ "}" }
+
+variant_definition_block = { ident ~ "{" ~ (variant_option_block | cut_option_colon)* ~ "}" }
+
+variant_item = _{ variant_definition_block | compound_variants_block }
+
+variants_block = {
+  "@variants" ~ "{" ~ variant_item* ~ "}"
+}
+
+// Nested class inside a component block.
+// Structurally identical to `record` but lives inside ast_node_list,
+// making it recursive. Lowered as CSS reads it: `.a { .b {} }` is `.a .b`.
+// One named for an id is read only to refuse it (`refused` in lib.rs).
+nested_record = { (class_name | id_name) ~ "{" ~ ast_node_list ~ "}" }
+
+// Verbatim CSS selector: captures all characters up to the opening brace.
+// Used for complex selectors containing combinators, element names, etc.
+// A `;` ends it, as it ends a nested rule's prelude in CSS (css-syntax-3, "consume a qualified
+// rule"): else the `)` of `color: var(--ink;)`, and every declaration after it, would be read as
+// the start of the next nested rule's selector. In a string, a comment or an escape it's the
+// selector's, and so is a brace. The `(!(…) ~ ANY)*` runs hold most of a selector: pest reads that
+// form, in an atomic rule, as one scan.
+css_selector    = @{
+  &ANY ~ !(";" | "{" | "}")
+  ~ (!(";" | "{" | "}" | "\"" | "'" | "/" | "\\") ~ ANY)*
+  ~ (
+    (selector_string | value_comment | ("\\" ~ ANY) | "\"" | "'" | "/")
+    ~ (!(";" | "{" | "}" | "\"" | "'" | "/" | "\\") ~ ANY)*
+  )*
+}
+// On one line: a quote that isn't closed on its line is a character.
+selector_string = _{
+  ("\"" ~ (("\\" ~ ANY) | (!("\"" | "\n") ~ ANY))* ~ "\"")
+  | ("'" ~ (("\\" ~ ANY) | (!("'" | "\n") ~ ANY))* ~ "'")
+}
+
+// A nested CSS rule inside a component block.  The body may contain properties
+// and further nested CSS rules (recursively), enabling arbitrary-depth nesting:
+//   .list-box { ul { li { color: red; } } }
+// Tried after nested_record so bare ".class { }" stays a nested class (`NestedRecord`).
+// Tried after cond_sel_block so "&:hover { color: red; }" stays a PseudoSelectorBlock;
+// only falls through here when the body contains nested rules.
+nested_css_rule_body = { (property | inject_block | media_block_inner | nested_css_rule)* }
+nested_css_rule      = { css_selector ~ "{" ~ nested_css_rule_body ~ "}" }
+
+// A top-level CSS rule with a flat property list.  Selector is emitted verbatim.
+// Handles selectors that `record` cannot (combinators, element names, etc.).
+css_rule = { css_selector ~ "{" ~ property_list ~ "}" }
+
+// compose_block must appear before nested_css_rule so @compose is never parsed as a CSS selector.
+ast_node      = _{ property | cond_sel_block | nested_record | variants_block | media_block_inner | compose_block | inject_block | nested_css_rule }
+ast_node_list = { ast_node* }
+
+// A component. One named for an id is read only to refuse it (`refused` in lib.rs).
+record = { (class_name | id_name) ~ "{" ~ ast_node_list ~ "}" }
+
+// The body of a top-level `@media`, `@keyframes` or `@layer`, CSS written out as is. It's lexed as
+// a theme body is (strings with `\` escapes, `/* */` comments, brackets nested and matched, and
+// `//` a comment only outside parentheses and brackets), so a brace in a string or a comment
+// doesn't end it. The `//` comments are ccss's: they're left out of what's written
+// (`opaque_text` in lib.rs), so they're pairs of their own. Compound-atomic, so they are (an
+// atomic rule's rules are silent) and no whitespace is skipped; the text between them and the
+// nested blocks is one atomic run (`opaque_run`), one pair.
+opaque_body = ${ "{" ~ (opaque_run | theme_line_comment | opaque_body)* ~ "}" }
+opaque_run  = @{
+  (theme_other | theme_comment | theme_string | theme_escape | theme_parens | (!"//" ~ "/") | theme_stray)+
+}
+
+keyframes_block = { "@keyframes" ~ ident ~ opaque_body }
+
+// Media condition: everything between the at-rule's keyword and the opening brace.
+// Captured verbatim; callers trim whitespace as needed.
+media_condition = @{ (!("{") ~ ANY)+ }
+
+// Top-level @media / @supports / @container: verbatim pass-through (same pattern as
+// @keyframes).
+at_keyword  = @{ "@media" | "@supports" | "@container" }
+media_block = { at_keyword ~ media_condition ~ opaque_body }
+
+// Top-level `@layer <name> { … }`: CSS for the app's layer (`--app-layer`, `base` unless set),
+// written into it as is. ccss owns the layer order, so `CCSSDocument::parse` refuses any other
+// name, or none. The statement form (`@layer a, b;`) is read only to refuse it (`refused` in
+// lib.rs), and so is `@scope [(…)] [to (…)] { … }`, which ccss doesn't take yet. Each keyword
+// ends where a name would, checked atomically (a `~` in a rule that isn't would skip a space
+// first, and `@scope to (…)` would miss), and neither is followed by a `[`, a space before it or
+// not: `@layers[dark]`, `@layer [dark]` and `@scope[dense]` are theme blocks, as ccss-theme reads
+// them.
+layer_kw        = @{ "@layer" ~ !(ASCII_ALPHANUMERIC | "-" | "_" | "[") }
+layer_name      = @{ ident ~ ("." ~ ident)* }
+layer_block     = { layer_kw ~ layer_name? ~ opaque_body }
+layer_statement = { layer_kw ~ (!(";" | "{" | "}") ~ ANY)* ~ ";" }
+scope_kw        = @{ "@scope" ~ !(ASCII_ALPHANUMERIC | "-" | "_") }
+scope_block     = { scope_kw ~ !"[" ~ (!("{" | "}" | ";") ~ ANY)* ~ opaque_body }
+
+// Top-level @constants: emits :root { --var: value; } — always-on, no theme
+// condition.
+tokens_block = { "@constants" ~ "{" ~ property_list ~ "}" }
+
+// Top-level @constants[<axis>]: axis-scoped invariant tokens. Emits a plain
+// :root { … } block (NOT a data-theme selector); the bracket is a routing label
+// so theme-sync knows which axis's invariant @inject vars belong here. Must be
+// ordered before theme_block (which also matches `@` + ident).
+constants_block = { "@constants" ~ "[" ~ theme_axis ~ "]" ~ theme_body }
+
+// Top-level @<axis>[<variant>]: emits :root[data-theme-<axis>="<variant>"] { --var: value; }
+// The directive name is the theme axis; the bracket argument is the variant.
+// Must be ordered after all keyword directives in file_item, since it matches `@` + any ident.
+theme_axis    = @{ ident }
+theme_variant = @{ ident }
+theme_block   = { "@" ~ theme_axis ~ "[" ~ theme_variant ~ "]" ~ theme_body }
+
+// A theme block's `{ … }` is only delimited here. What's inside it is read by the ccss-theme
+// crate (crates/theme), the one parser of the theme-block language (see `read_theme_block` in
+// lib.rs). These rules follow its lexing, so the two agree on where a block ends: strings with
+// `\` escapes, `/* */` comments, brackets nested and matched, and `//` a comment only outside
+// parentheses and brackets (so `url(//host/a.png)` is a value). The compiler checks they agree.
+// Past an unclosed bracket, string or comment it goes on (theme_stray), so that ccss-theme, not
+// this, says what's wrong in a block: only the block's own braces must balance here.
+theme_body = @{
+  "{" ~ (
+    theme_other | theme_comment | theme_line_comment | theme_string | theme_escape
+    | theme_parens | theme_body | "/" | theme_stray
+  )* ~ "}"
+}
+theme_stray = @{ "(" | ")" | "[" | "]" | "\"" | "'" | "\\" }
+theme_parens = @{ ("(" ~ theme_in_parens* ~ ")") | ("[" ~ theme_in_parens* ~ "]") }
+theme_in_parens = _{
+  theme_other | theme_comment | theme_string | theme_escape | theme_parens
+  | ("{" ~ theme_in_parens* ~ "}") | "/"
+}
+theme_comment      = @{ "/*" ~ (!"*/" ~ ANY)* ~ "*/" }
+theme_line_comment = @{ "//" ~ (!"\n" ~ ANY)* }
+theme_string = @{
+  ("\"" ~ (("\\" ~ ANY) | (!"\"" ~ ANY))* ~ "\"")
+  | ("'" ~ (("\\" ~ ANY) | (!"'" ~ ANY))* ~ "'")
+}
+theme_escape = @{ "\\" ~ ANY }
+// A run of characters that open, close or escape nothing here and start no comment, taken in
+// one step: most of a block's text. As ranges, every character but `"` `'` `(` `)` `/` `[` `\`
+// `]` `{` `}`, most frequent first. A `/` is matched alone, after the comments it could start.
+theme_other  = @{
+  ('^'..'z' | '\x00'..'!' | '*'..'.' | '0'..'Z' | '#'..'&' | "|" | '~'..'\u{10FFFF}')+
+}
+
+// An at-rule block inside a component or a variant option: `@media`, `@supports` or
+// `@container` around declarations, `@compose` blocks, state blocks, nested rules and further
+// at-rule blocks. Its rules keep the selector of the block it's written in. The prelude is
+// captured whole, keyword included (`@media (forced-colors: active)`). `compose_block` comes
+// before `nested_css_rule`, which would take `@compose` for a selector.
+at_prelude        = @{ ("@media" | "@supports" | "@container") ~ (!("{" | "}" | ";") ~ ANY)+ }
+media_item        = _{ cond_sel_block | property | compose_block | media_block_inner | nested_css_rule }
+media_block_inner = { at_prelude ~ "{" ~ media_item* ~ "}" }
+
+// `@property --x <length>: 0px;`: an `@property` rule's statement form (CSS Properties and Values
+// API, editor's draft of 2026-11-27, §3.4): one name, then a type and an initial value, each
+// optional. Browsers read only the block form yet, so it's written out as the block it stands for
+// (`crate::property_statement`). The type is a syntax component in `<…>`, with a multiplier or
+// not, or `type(…)`, as an `@function` parameter's.
+property_statement = { property_kw ~ property_name ~ property_type? ~ property_initial? ~ semi }
+// `@property--x` is an at-rule of another name (`--` continues the keyword), so the keyword ends
+// at whitespace or a comment.
+property_kw        = @{ ^"@property" ~ &(" " | "\t" | "\n" | "\r" | "/*") }
+property_name      = @{ "--" ~ (ASCII_ALPHANUMERIC | "-" | "_")+ }
+// `: <value>`, the value empty or not (`@property --x: ;`, an empty initial value).
+property_initial   = { colon ~ value? }
+property_type      = @{ ("<" ~ (ASCII_ALPHA | "-")+ ~ ">" ~ ("+" | "#")?) | (^"type(" ~ (ASCII_ALPHANUMERIC | "<" | ">" | "|" | "+" | "#" | "*" | "-" | "_" | " " | "\t")+ ~ ")") }
+
+// Any other at-rule ended by `;` (`@charset "utf-8";`, an `@property` statement naming two
+// properties), read only to refuse it where it's written (`crate::refused`): `css_rule`'s selector
+// reads past `;`, so it would take the statement and the next rule's selector for one selector.
+at_statement = { "@" ~ ASCII_ALPHA ~ (!("{" | "}" | ";") ~ ANY)* ~ ";" }
+
+file_item = _{ import_field | cut_name | cut_use | cut_tokens | layer_block | layer_statement | scope_block | keyframes_block | media_block | tokens_block | constants_block | theme_block | record | property_statement | at_statement | css_rule }
+file      = { SOI ~ file_item* ~ EOI }

@@ -1,0 +1,23 @@
+{
+  "name": "@ccss-lang/compiler-darwin-arm64",
+  "version": "0.1.0",
+  "description": "The ccss compiler's binary for macOS arm64",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ccss-lang/ccss.git",
+    "directory": "packages/platforms/darwin-arm64"
+  },
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "files": [
+    "bin/ccss"
+  ],
+  "scripts": {
+    "prepack": "node ../../../tools/prepack.mjs"
+  }
+}

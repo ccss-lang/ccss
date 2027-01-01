@@ -1,0 +1,74 @@
+---
+title: Numbers
+description: What ccss is measured on, how, and where other tools do better.
+---
+
+Every change to the compiler or the Vite plugin is held to six lines, the contract in
+[CONTRIBUTING.md](https://github.com/ccss-lang/ccss/blob/main/CONTRIBUTING.md#the-contract).
+The figures below were measured on 2026-12-31, before the first release, on an AMD Ryzen 7 5700U
+(16 threads), idle, unless a row says otherwise.
+
+## The corpora
+
+- **The application:** 213 `.ccss` files. Its source isn't public.
+- **Spectrum 2:** Adobe's Spectrum 2 (1.9.0), its style functions ported to ccss by a script
+  (`tools/s2-port.py`) from the npm package.
+- **Spectrum CSS:** Adobe's Spectrum CSS, ported the same way (`tools/spectrum-port.py`).
+
+## Dev: a save, to the repaint
+
+In a Vite 8 dev server with the plugin, in headless Chrome, on the application: from an edited file's write
+returning to the first frame painted with the new computed style, over at least 30 edits of each
+of five kinds (a value in one class, in a class others compose, in a variant, a class list
+`@compose` changes, a theme value).
+
+| | p90 |
+|---|---|
+| ccss, each kind of edit | 71.7–77.8 ms |
+| Contract | at most 100 ms |
+
+After every edit the page drew what a fresh load of the same sources draws (240 edits), and no
+edit reloaded the page. Two kinds are measured apart, with no target: adding or removing an
+`@inject`, whose theme sync rewrites two theme files, 103.0 ms p90; and adding or removing a class,
+which reloads the page by design, 375.0 ms p90.
+
+## Production build
+
+| | median |
+|---|---|
+| The application's `--build`, 213 files | 82.9 ms |
+| Contract | at most 100 ms |
+
+## Bytes against other tools: Spectrum 2's styles
+
+Each tool builds the same styles, taken from Spectrum 2's style functions, with its own production
+settings. Gzip, CSS and JS together.
+
+| Built by | total gzip | cases drawn unlike Spectrum 2 |
+|---|---|---|
+| **ccss** (2026-12-31) | **41,686 B** | 80 |
+| Spectrum 2's own style macro (2026-12-31) | 43,790 B | — |
+| StyleX 0.19.2, without precomputed props tables | 65,173 B | 52 |
+| StyleX 0.19.2, defaults | 70,333 B | 52 |
+| Panda 2.6.0, config recipes | 79,349 B | 35 |
+
+The rows for StyleX and Panda were measured on 2026-12-08 (`tools/s2-check.py --libs`);
+they come from Spectrum 2's style functions, not from the ccss port, so later changes to ccss
+don't move them. Of 5,841 cases:
+
+- **StyleX and Panda draw Spectrum 2 more faithfully:** 52 and 35 cases unlike it, against ccss's
+  80. Their values are Spectrum 2's own winners per branch; ccss's port leans on the cascade.
+- **Interaction states:** ccss's row has them in CSS; the libraries' have them in JS, as Spectrum 2
+  does. With states in JS, ccss's figure was 48,288 B (2026-12-08, before later compiler changes).
+- **Not measured:** Panda's atomic recipes (`cva`), the libraries with states in CSS, and their
+  other build outputs.
+
+## Bytes against a class per component
+
+On the application and on Spectrum CSS, production's bytes against the same styles written as one class
+per component with short names (`tools/size-check.py`), gzip:
+
+| | ccss | a class per component |
+|---|---|---|
+| The application | 27,262 B | 31,013 B |
+| Spectrum CSS | 116,869 B | 132,479 B |

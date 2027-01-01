@@ -1,0 +1,10 @@
+@palette[dark] {
+  --fg: white
+}
+@palette[light] {
+  --fg: black /* the brand's */
+}
+@constants[palette] {
+  --radius: 4px
+}
+.a { color: var(--fg) }

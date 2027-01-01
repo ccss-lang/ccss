@@ -1,0 +1,149 @@
+// The live theme demo: a control panel for two axes and the corners, beside a sample card drawn from
+// the theme.
+
+.demo {
+  color: var(--text);
+  display: grid;
+  grid-template-columns: 17rem 1fr;
+  gap: 1rem;
+
+  @media (max-width: 48rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.demo-controls {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.demo-axis {
+  display: block;
+  margin-bottom: 1.25rem;
+  font-family: var(--font-mono);
+  font-stretch: 87.5%;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.segmented {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  padding: 0.25rem;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-sm);
+}
+
+.segment {
+  flex: 1;
+  padding: 0.4rem 0.5rem;
+  border: none;
+  border-radius: calc(4px * var(--corners));
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--surface-raised);
+    color: var(--text);
+    box-shadow: 0 1px 2px #0000001f;
+  }
+}
+
+.slider {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 1.25rem;
+  margin: 0.5rem 0 0;
+  background: linear-gradient(var(--border), var(--border)) center / 100% 4px no-repeat;
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--text);
+  }
+
+  &::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--text);
+  }
+}
+
+.demo-attr {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-stretch: 80%;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.demo-stage {
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sample-card {
+  width: 100%;
+  max-width: 22rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+
+  h4 {
+    margin: 0 0 0.35rem;
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 0 0 1.25rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+}
+
+.sample-button {
+  padding: 0.55rem 1rem;
+  margin-right: 0.5rem;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+
+  @variants {
+    intent {
+      primary {
+        background: var(--text);
+        color: var(--surface);
+      }
+      secondary {
+        background: transparent;
+        color: var(--text);
+        border-color: var(--text);
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+.card {
+  @compose {
+    flex;
+    gap-4;
+    p-5;
+    rounded-xl;
+    shadow-lg;
+  }
+
+  background: var(--surface);
+  border: 1px solid;
+}

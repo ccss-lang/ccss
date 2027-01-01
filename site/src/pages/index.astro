@@ -1,0 +1,187 @@
+---
+import "@fontsource-variable/instrument-sans/index.css"
+import "@fontsource-variable/martian-mono/standard.css"
+// The tiles' font, fetched with the page, so the headline isn't drawn first in another one.
+import tileFont from "@fontsource-variable/martian-mono/files/martian-mono-latin-standard-normal.woff2?url"
+import TragedyLabs from "../assets/tragedy-labs.svg"
+import Examples from "../components/examples/Examples.astro"
+import SentenceTiles from "../components/SentenceTiles.astro"
+import ThemeBoot from "../components/ThemeBoot.astro"
+import type { Spoken } from "../components/tile-set"
+import {
+  pageStyles,
+  navStyles,
+  navLinksStyles,
+  wordmarkStyles,
+  heroStyles,
+  ledeStyles,
+  ctaRowStyles,
+  ctaStyles,
+  heroNoteStyles,
+  statsStyles,
+  statStyles,
+  statFigureStyles,
+  statLabelStyles,
+  statDetailStyles,
+  statsSourceStyles,
+  sectionTitleStyles,
+  sectionLedeStyles,
+  featuresStyles,
+  featureStyles,
+  footerStyles,
+  makerStyles,
+} from "../styles/landing.ccss"
+
+// The headline's sentences, and what a sentence's tiles do once it has been read (`scene`,
+// headline-scenes.ts).
+const sentences: Spoken[] = [
+  { lines: ["@compose", "utility", "classes"] },
+  { lines: ["@inject", "design", "tokens"], scene: "tokens" },
+  { lines: ["import", "{typed}", "classes"] },
+  { lines: ["define", "component", "@variants"], scene: "variants" },
+  { lines: ["live", "themes"], scene: "themes" },
+  { lines: ["everything", "else css", "does"], scene: "css" },
+]
+
+// Measured on 2026-12-31, and for the libraries 2026-12-08:
+// see /docs/numbers/ for the corpora, versions and caveats.
+const stats = [
+  {
+    figure: "<80",
+    unit: "ms",
+    label: "Save to repaint",
+    detail: "p90 for each of five kinds of edit, in an application of 213 .ccss files. After each of 240 edits the page matched a fresh load, and none reloaded it. Adding or removing a class does reload, by design.",
+  },
+  {
+    figure: "83",
+    unit: "ms",
+    label: "Production build",
+    detail: "Median for the same 213 files, compiled together as one project.",
+  },
+  {
+    figure: "41.7",
+    unit: "KB",
+    label: "Adobe's Spectrum 2 styles, gzipped",
+    detail: "CSS and JS together, on a port of them. StyleX: 65.2\u00a0KB. Panda: 79.3\u00a0KB. Spectrum 2's own build: 43.8\u00a0KB.",
+  },
+  {
+    figure: ">10",
+    unit: "%",
+    label: "Smaller than one class per component",
+    detail: "Gzipped, CSS and class names together, on the 213-file application.",
+  },
+]
+
+const features = [
+  {
+    title: "Classes are typed exports",
+    body: "Each class is a named export. A class with variants is a function that takes them, so a misspelled class or variant is a type error.",
+  },
+  {
+    title: "Atomic classes, grouped by use",
+    body: "A production build splits your styles into atomic classes that components share, then merges the ones always used together into one class.",
+  },
+  {
+    title: "Themes as data",
+    body: "A theme is a block of custom properties. Switch it while the page runs, by a name TypeScript checks.",
+  },
+  {
+    title: "Fast, accurate HMR",
+    body: "In dev, one compiler process stays up between saves and re-reads only the files that changed.",
+  },
+]
+
+const title = "ccss: CSS with composition, variants and themes built in"
+const description = "Write your styles in CSS and import them as typed classes in React, Vue, Svelte or Solid."
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ccss" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@ccsslang" />
+    {/* Whole addresses, from `site` in astro.config.mjs. */}
+    <link rel="canonical" href={new URL("/", Astro.site)} />
+    <meta property="og:url" content={new URL("/", Astro.site)} />
+    <meta property="og:image" content={new URL("/social-card.png", Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" type="font/woff2" href={tileFont} crossorigin />
+    <ThemeBoot />
+  </head>
+  <body>
+    <div class={pageStyles}>
+      <nav class={navStyles}>
+        <a class={wordmarkStyles} href="/">ccss</a>
+        <div class={navLinksStyles}>
+          <a href="/docs/">Docs</a>
+          <a href="/docs/quick-start/">Quick start</a>
+          <a href="https://github.com/ccss-lang/ccss">GitHub</a>
+        </div>
+      </nav>
+
+      <header class={heroStyles}>
+        <SentenceTiles sentences={sentences} />
+        <div>
+          <p class={ledeStyles}>CSS with composition, variants and themes built in</p>
+          <div class={ctaRowStyles}>
+            <a class={ctaStyles({ kind: "primary" })} href="/docs/quick-start/">Installation</a>
+            <a class={ctaStyles({ kind: "ghost" })} href="/docs/">Read the docs</a>
+          </div>
+          <p class={heroNoteStyles}>
+            Experimental: the language, the output and the plugin's options can still change.
+          </p>
+        </div>
+      </header>
+
+      <Examples />
+
+      <h2 class={sectionTitleStyles}>Measured</h2>
+      <p class={sectionLedeStyles}>
+        Every change to the compiler and the Vite plugin is held to six measured targets. These figures
+        are for four of them.
+      </p>
+      <div class={statsStyles}>
+        {
+          stats.map((stat) => (
+            <div class={statStyles}>
+              <span class={statFigureStyles}>{stat.figure}<small>{stat.unit}</small></span>
+              <span class={statLabelStyles}>{stat.label}</span>
+              <p class={statDetailStyles}>{stat.detail}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class={statsSourceStyles}>
+        On an AMD Ryzen 7 5700U, December 2026. <a href="/docs/numbers/">How each was measured</a>,
+        and where the others do better.
+      </p>
+
+      <section class={featuresStyles}>
+        {
+          features.map((feature) => (
+            <div class={featureStyles}>
+              <h3>{feature.title}</h3>
+              <p>{feature.body}</p>
+            </div>
+          ))
+        }
+      </section>
+
+      <footer class={footerStyles}>
+        MIT licensed.
+        <a class={makerStyles} href="https://tragedylabs.com">
+          <TragedyLabs width="20" height="25" aria-hidden="true" />
+          Tragedy Labs
+        </a>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,88 @@
+---
+// The live theme demo. Each button applies one variant of one axis through virtual:ccss-themes,
+// which loads that variant's CSS and sets `data-theme-<axis>` on <html>: the whole page follows. The
+// slider sets a custom property there, --corners, which ThemeBoot.astro restores on the next page.
+import {
+  demoStyles,
+  demoControlsStyles,
+  demoAxisStyles,
+  segmentedStyles,
+  segmentStyles,
+  sliderStyles,
+  demoAttrStyles,
+  demoStageStyles,
+  sampleCardStyles,
+  sampleButtonStyles,
+} from "./theme-demo.ccss"
+
+const axes = [
+  { axis: "palette", variants: ["light", "dark"] },
+  { axis: "colors", variants: ["ink", "gruvbox"] },
+]
+---
+
+<div class={demoStyles}>
+  <div class={demoControlsStyles}>
+    {
+      axes.map(({ axis, variants }) => (
+        <div class={demoAxisStyles}>
+          @{axis}
+          <div class={segmentedStyles} role="group" aria-label={axis}>
+            {variants.map((variant) => (
+              <button class={segmentStyles} data-axis={axis} data-variant={variant} aria-pressed="false">
+                {variant}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+    <label class={demoAxisStyles}>
+      --corners
+      <input class={sliderStyles} type="range" min="0" max="3" step="0.1" value="1" autocomplete="off" data-corners />
+    </label>
+    <pre class={demoAttrStyles} data-attrs></pre>
+  </div>
+  <div class={demoStageStyles}>
+    <div class={sampleCardStyles}>
+      <h4>Invoice #1042</h4>
+      <p>Every color here is a theme variable. Switching the theme swaps one block of them.</p>
+      <button class={sampleButtonStyles({ intent: "primary" })}>Pay now</button>
+      <button class={sampleButtonStyles({ intent: "secondary" })}>Later</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { theme } from "virtual:ccss-themes"
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-axis]")
+  const attrs = document.querySelector<HTMLElement>("[data-attrs]")
+  const corners = document.querySelector<HTMLInputElement>("[data-corners]")!
+  const root = document.documentElement
+
+  corners.value = root.style.getPropertyValue("--corners") || "1"
+
+  function render() {
+    for (const button of buttons) {
+      const current = theme.current(button.dataset.axis as "palette" | "colors")
+      button.setAttribute("aria-pressed", String(current === button.dataset.variant))
+    }
+    if (attrs) {
+      attrs.textContent = `<html\n  data-theme-palette="${theme.current("palette")}"\n  data-theme-colors="${theme.current("colors")}"\n  style="--corners: ${corners.value}">`
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      void theme.apply(button.dataset.axis as never, button.dataset.variant as never)
+    })
+  }
+  corners.addEventListener("input", () => {
+    root.style.setProperty("--corners", corners.value)
+    localStorage.setItem("ccss-corners", corners.value)
+    render()
+  })
+  theme.subscribe(render)
+  render()
+</script>

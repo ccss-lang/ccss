@@ -1,0 +1,40 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "ccss",
+      "camelcase": "Ccss",
+      "title": "Compositional CSS",
+      "scope": "source.ccss",
+      "file-types": [
+        "ccss"
+      ],
+      "injection-regex": "^ccss$",
+      "class-name": "TreeSitterCcss"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "tree-sitter grammar for ccss: CSS with variants, composition and themes",
+    "authors": [
+      {
+        "name": "Tragedy Labs",
+        "email": "libraries@tragedylabs.org",
+        "url": "https://tragedylabs.com"
+      }
+    ],
+    "links": {
+      "repository": "https://www.github.com/ccss-lang/ccss"
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": true,
+    "node": true,
+    "python": true,
+    "rust": true,
+    "swift": true,
+    "zig": false
+  }
+}

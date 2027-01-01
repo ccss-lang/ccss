@@ -1,0 +1,14 @@
+// The `tile` axis's `type` variant: no tiles, only the letters. A file of its own, so its CSS is a
+// chunk of its own.
+
+@tile[type] {
+  --tile-fill: transparent;
+  --tile-text: var(--text);
+  --tile-edge: transparent;
+  --tile-radius: 0em;
+  --tile-height: 1.24em;
+  --tile-letter: 1;
+  --tile-font: Georgia, "Times New Roman", serif;
+  --tile-weight: 400;
+  --tile-case: uppercase;
+}

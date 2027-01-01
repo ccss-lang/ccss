@@ -1,0 +1,343 @@
+---
+title: Frameworks
+description: ccss in React, Vue, Svelte, Solid, Astro and the frameworks that render on a server.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components"
+
+ccss gives you strings of class names, so it works with whatever your framework takes as a class.
+Add its plugin beside the framework's:
+
+<Tabs syncKey="framework">
+  <TabItem label="React">
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite"
+import react from "@vitejs/plugin-react"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default defineConfig({
+  plugins: [react(), ccss()],
+})
+```
+
+```tsx title="src/Delete.tsx"
+import { useState } from "react"
+import { buttonStyles } from "./button.ccss"
+
+export function Delete() {
+  const [armed, setArmed] = useState(false)
+
+  return (
+    <button
+      className={buttonStyles({ intent: armed ? "danger" : "primary" })}
+      onClick={() => setArmed(!armed)}
+    >
+      {armed ? "Really delete" : "Delete"}
+    </button>
+  )
+}
+```
+
+  </TabItem>
+  <TabItem label="Vue">
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite"
+import vue from "@vitejs/plugin-vue"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default defineConfig({
+  plugins: [vue(), ccss()],
+})
+```
+
+```vue title="src/Delete.vue"
+<script setup lang="ts">
+import { ref } from "vue"
+import { buttonStyles } from "./button.ccss"
+
+const armed = ref(false)
+</script>
+
+<template>
+  <button :class="buttonStyles({ intent: armed ? 'danger' : 'primary' })" @click="armed = !armed">
+    {{ armed ? "Really delete" : "Delete" }}
+  </button>
+</template>
+```
+
+  </TabItem>
+  <TabItem label="Svelte">
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite"
+import { svelte } from "@sveltejs/vite-plugin-svelte"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default defineConfig({
+  plugins: [svelte(), ccss()],
+})
+```
+
+```svelte title="src/Delete.svelte"
+<script lang="ts">
+  import { buttonStyles } from "./button.ccss"
+
+  let armed = $state(false)
+</script>
+
+<button class={buttonStyles({ intent: armed ? "danger" : "primary" })} onclick={() => (armed = !armed)}>
+  {armed ? "Really delete" : "Delete"}
+</button>
+```
+
+  </TabItem>
+  <TabItem label="Solid">
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite"
+import solid from "@solidjs/vite-plugin"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default defineConfig({
+  plugins: [solid(), ccss()],
+})
+```
+
+```tsx title="src/Delete.tsx"
+import { createSignal } from "solid-js"
+import { buttonStyles } from "./button.ccss"
+
+export function Delete() {
+  const [armed, setArmed] = createSignal(false)
+
+  return (
+    <button
+      class={buttonStyles({ intent: armed() ? "danger" : "primary" })}
+      onClick={() => setArmed(!armed())}
+    >
+      {armed() ? "Really delete" : "Delete"}
+    </button>
+  )
+}
+```
+
+  </TabItem>
+</Tabs>
+
+A full app for each, with a light and a dark palette, is in
+[`examples/`](https://github.com/ccss-lang/ccss/tree/main/examples). Each is typechecked, built and
+run in Chrome with Vite 8.4, React 19.3, Vue 3.5, Svelte 5.63 and Solid 2.0.
+
+## Good to know
+
+- **A changed value applies without a reload.** An edit that changes which
+  classes an element gets, such as adding a `@compose`, remounts the component in Vue, Svelte and
+  Solid, so its state starts over. React keeps it.
+- **TypeScript 7.** React and Solid typecheck with it. `vue-tsc` 3.4 doesn't run on it and
+  `svelte-check` needs a content mapper there, so the Vue and Svelte examples use TypeScript 6.
+
+## Rendering on a server
+
+In Astro, React Router, SvelteKit, SolidStart and Nuxt, add the plugin the same way. Each page arrives with
+the CSS of the classes on it, so it's styled before any JavaScript runs, or without any.
+
+If you have [themes](/docs/themes/), also set the [`themes` option](/docs/themes/#the-first-frame) and put
+`themeScript` in the `<head>`, which these frameworks write themselves. A page is then in the visitor's
+palette from its first frame.
+
+<Tabs syncKey="server-framework">
+  <TabItem label="Astro">
+
+```js title="astro.config.mjs"
+import { defineConfig } from "astro/config"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default defineConfig({
+  vite: {
+    plugins: [ccss()],
+  },
+})
+```
+
+```astro title="src/layouts/Layout.astro"
+---
+import { themeScript } from "virtual:ccss-themes"
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline set:html={themeScript}></script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+```
+
+  </TabItem>
+  <TabItem label="React Router">
+
+```ts title="vite.config.ts"
+import { reactRouter } from "@react-router/dev/vite"
+import { defineConfig } from "vite"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default defineConfig({
+  plugins: [reactRouter(), ccss({ srcDir: "app" })],
+})
+```
+
+```tsx title="app/root.tsx"
+import type { ReactNode } from "react"
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router"
+import { themeScript } from "virtual:ccss-themes"
+
+export function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <meta charSet="utf-8" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  )
+}
+
+export default function App() {
+  return <Outlet />
+}
+```
+
+The script sets an attribute on `<html>` before React starts, which React would report without
+`suppressHydrationWarning`. It covers that one element, not what's inside it.
+
+  </TabItem>
+  <TabItem label="SvelteKit">
+
+```js title="vite.config.js"
+import { sveltekit } from "@sveltejs/kit/vite"
+import { defineConfig } from "vite"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default defineConfig({
+  plugins: [sveltekit(), ccss()],
+})
+```
+
+```svelte title="src/routes/+layout.svelte"
+<script>
+  import { themeScript } from "virtual:ccss-themes"
+
+  let { children } = $props()
+</script>
+
+<svelte:head>{@html `<script>${themeScript}<\/script>`}</svelte:head>
+
+{@render children()}
+```
+
+With `themes` set, SvelteKit warns at each build that `vite-plugin-ccss` uses `transformIndexHtml`. That's
+for Vite's own HTML pages, which SvelteKit doesn't use. The layout above adds the script instead.
+
+  </TabItem>
+  <TabItem label="SolidStart">
+
+```ts title="vite.config.ts"
+import { solidStart } from "@solidjs/start/config"
+import { nitro } from "nitro/vite"
+import { defineConfig } from "vite"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default defineConfig({
+  plugins: [solidStart(), nitro(), ccss()],
+})
+```
+
+```tsx title="src/entry-server.tsx"
+// @refresh reload
+import { createHandler, StartServer } from "@solidjs/start/server"
+import { themeScript } from "virtual:ccss-themes"
+
+export default createHandler(() => (
+  <StartServer
+    document={({ assets, children, scripts }) => (
+      <html lang="en">
+        <head>
+          <meta charset="utf-8" />
+          <script innerHTML={themeScript} />
+          {assets}
+        </head>
+        <body>
+          <div id="app">{children}</div>
+          {scripts}
+        </body>
+      </html>
+    )}
+  />
+))
+```
+
+`entry-server.tsx` runs only on the server, so also write `import "virtual:ccss-themes"` in `src/app.tsx`,
+which brings the themes' CSS to the browser.
+
+  </TabItem>
+  <TabItem label="Nuxt">
+
+```ts title="nuxt.config.ts"
+import { fileURLToPath } from "node:url"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default defineNuxtConfig({
+  vite: {
+    plugins: [ccss({ srcDir: fileURLToPath(new URL("./app", import.meta.url)) })],
+  },
+})
+```
+
+```vue title="app/app.vue"
+<script setup>
+import { themeScript } from "virtual:ccss-themes"
+
+useHead({ script: [{ innerHTML: themeScript, tagPriority: "critical" }] })
+</script>
+
+<template>
+  <NuxtPage />
+</template>
+```
+
+  </TabItem>
+</Tabs>
+
+- **In dev, the first frame can have no theme.** It gets one once the dev server's scripts have run. A build
+  has no such frame.
+- **Checking an Astro project.** `ccss-check` and `ccss-types` read ccss's options from a Vite config, which
+  Astro doesn't have. Put the plugin in a `vite.config.mjs` of your own and take it from there, so the options
+  are written once:
+
+```js title="vite.config.mjs"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default { plugins: [ccss()] }
+```
+
+```js title="astro.config.mjs"
+import { defineConfig } from "astro/config"
+import vite from "./vite.config.mjs"
+
+export default defineConfig({ vite })
+```
+
+React Router 8.5, SvelteKit 3.7, SolidStart 2.2 and Nuxt 4.7 were each built and run in Chrome, with
+JavaScript and without, in production and in dev. Astro 7.5 builds this site. Type checking in those four
+hasn't been tried yet, and `ccss-check` and `ccss-types` don't work in Nuxt, which has no Vite config either.

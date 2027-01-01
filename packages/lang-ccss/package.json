@@ -1,0 +1,59 @@
+{
+  "name": "@ccss-lang/codemirror",
+  "version": "0.1.0",
+  "description": "CodeMirror 6 language support for CCSS (Lezer grammar, highlighting, folding, completion)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ccss-lang/ccss.git",
+    "directory": "packages/lang-ccss"
+  },
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": {
+      "import": "./src/index.ts"
+    }
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts"
+  ],
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "lezer-generator src/ccss.grammar -o src/parser",
+    "build:debug": "lezer-generator src/ccss.grammar --names -o src/parser",
+    "dist": "tsc -p tsconfig.dist.json && cp src/parser.js src/parser.d.ts src/parser.terms.js src/tokens.js src/highlight.js dist/",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepack": "pnpm run dist && node ../../tools/prepack.mjs"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.0.0",
+    "@codemirror/lang-css": "^6.3.1",
+    "@lezer/common": "^1.2.0",
+    "@lezer/highlight": "^1.2.0",
+    "@lezer/lr": "^1.4.0"
+  },
+  "peerDependencies": {
+    "@codemirror/language": "^6.0.0"
+  },
+  "devDependencies": {
+    "@codemirror/language": "^6.10.0",
+    "@codemirror/state": "^6.4.0",
+    "@lezer/generator": "^1.8.0",
+    "@types/node": "^25.6.0",
+    "typescript": "^5.0.0",
+    "vitest": "^4.1.12"
+  }
+}

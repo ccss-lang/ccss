@@ -1,0 +1,15 @@
+packages:
+  - packages/*
+  - packages/platforms/*
+  - editors/*
+  - site
+# esbuild (a vitest dependency) ships prebuilt platform binaries, so its install
+# build script is unnecessary here. Declaring it keeps `pnpm install` from prompting
+# (ERR_PNPM_IGNORED_BUILDS) on every run, which otherwise blocks the husky hook.
+allowBuilds:
+  esbuild: false
+# svgo 4.1.0, the newest, which Astro brings in, asks for versions of these with known
+# vulnerabilities. Remove both once svgo asks for css-select 7 and css-what 8 itself.
+overrides:
+  svgo>css-select: ^7.0.0
+  svgo>css-what: ^8.1.0

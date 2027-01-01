@@ -1,0 +1,5 @@
+.base { color: red }
+.a {
+  @compose { base }
+  @inject { background }
+}

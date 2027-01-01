@@ -1,0 +1,14 @@
+// The `tile` axis's `ink` variant: filled tiles, the letters cut out of them. A file of its own, so
+// its CSS is a chunk of its own.
+
+@tile[ink] {
+  --tile-fill: var(--text);
+  --tile-text: var(--surface);
+  --tile-edge: transparent;
+  --tile-radius: calc(0.12em * var(--corners));
+  --tile-height: 1.24em;
+  --tile-letter: 1;
+  --tile-font: var(--font-mono);
+  --tile-weight: 600;
+  --tile-case: none;
+}

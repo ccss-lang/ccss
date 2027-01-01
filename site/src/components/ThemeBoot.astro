@@ -1,0 +1,15 @@
+---
+// Sets the theme before anything after it is painted: the visitor's last choice, else their system's
+// palette, else the default (`themes` in vite.config.mjs). Then the corners, where they left the theme
+// demo's slider. In the <head> of a page of this site, and above the demo in the docs, whose <head> is
+// Starlight's.
+import { themeScript } from "virtual:ccss-themes"
+---
+
+<script is:inline set:html={themeScript}></script>
+<script is:inline>
+  try {
+    const corners = localStorage.getItem("ccss-corners")
+    if (corners) document.documentElement.style.setProperty("--corners", corners)
+  } catch {}
+</script>

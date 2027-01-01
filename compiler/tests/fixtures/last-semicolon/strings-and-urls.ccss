@@ -1,0 +1,6 @@
+.a {
+  content: "};"
+}
+.b {
+  background: url("a;b}.png")
+}

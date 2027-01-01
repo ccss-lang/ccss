@@ -1,0 +1,129 @@
+---
+title: Order and layers
+description: Which declaration wins, and how ccss sits beside other CSS.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components"
+
+## Inside a class
+
+A class reads top to bottom, as a stylesheet does. The more specific of two declarations wins, and of two
+equally specific ones, the later. Media queries count where they're written:
+
+```ccss
+.box {
+  padding: 4px;
+
+  @media (min-width: 40rem) {
+    padding: 8px;
+  }
+}
+```
+
+With the two the other way round, the padding would be `4px` at every width.
+
+## Between classes
+
+When one class builds on another, use [`@compose`](/docs/composition/). It settles which wins, whatever
+order the files load in.
+
+## A class passed to a component
+
+Of two classes on one element, the later in the list wins. So a class given to a component wins over the
+component's own:
+
+<Tabs syncKey="framework">
+  <TabItem label="React">
+
+```tsx
+const Button = ({ className }) => (
+  <button className={buttonStyles({ intent: "danger" }, className)} />
+)
+
+// .tight { padding: 0; } beats .button's padding
+<Button className={tightStyles} />
+```
+
+  </TabItem>
+  <TabItem label="Vue">
+
+Vue puts the class on the component's root element itself:
+
+```vue title="Button.vue"
+<script setup lang="ts">
+import { buttonStyles } from "./button.ccss"
+</script>
+
+<template>
+  <button :class="buttonStyles({ intent: 'danger' })" />
+</template>
+```
+
+```vue title="Page.vue"
+<!-- .tight { padding: 0; } beats .button's padding -->
+<Button :class="tightStyles" />
+```
+
+  </TabItem>
+  <TabItem label="Svelte">
+
+```svelte title="Button.svelte"
+<script lang="ts">
+  import { buttonStyles } from "./button.ccss"
+
+  let { class: className } = $props()
+</script>
+
+<button class={buttonStyles({ intent: "danger" }, className)}></button>
+```
+
+```svelte title="Page.svelte"
+<!-- .tight { padding: 0; } beats .button's padding -->
+<Button class={tightStyles} />
+```
+
+  </TabItem>
+  <TabItem label="Solid">
+
+```tsx
+const Button = (props) => (
+  <button class={buttonStyles({ intent: "danger" }, props.class)} />
+)
+
+// .tight { padding: 0; } beats .button's padding
+<Button class={tightStyles} />
+```
+
+  </TabItem>
+</Tabs>
+
+The more specific still wins first: `.button`'s `&:hover` applies over what `.tight` declares outside a
+state.
+
+The Vite plugin reads your components to find which classes meet on an element, and writes the CSS in that
+order. This happens at compile time, not in the browser. A class it [can't
+follow](/docs/limits/#a-class-passed-to-a-component) has no set order, and the dev server warns when it sees
+one on the page.
+
+## Layers
+
+ccss writes every rule into a [cascade
+layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer), which decides how it meets the rest of
+the page's CSS:
+
+- **CSS in `@layer base` loses to every ccss class.** Put resets, element styles and other libraries'
+  stylesheets there. It works in a `.ccss` file or a plain `.css` one.
+- **CSS in no layer beats every ccss class**, whatever its specificity. If a reset seems to override your
+  classes, this is why.
+
+```ccss
+@layer base {
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+  }
+}
+```
+
+The plugin's [`appLayer`](/docs/plugin-options/) option renames `base`. Any other `@layer` in a `.ccss`
+file is an error, because ccss keeps the order of the layers itself.

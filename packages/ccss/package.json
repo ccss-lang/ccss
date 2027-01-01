@@ -1,0 +1,40 @@
+{
+  "name": "@ccss-lang/compiler",
+  "version": "0.1.0",
+  "description": "The ccss compiler: this machine's binary, from the platform package the install chose",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ccss-lang/ccss.git",
+    "directory": "packages/ccss"
+  },
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "bin": {
+    "ccss": "./bin/ccss.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "bin/ccss.js"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "prepack": "node ../../tools/prepack.mjs"
+  },
+  "optionalDependencies": {
+    "@ccss-lang/compiler-linux-x64-gnu": "workspace:*",
+    "@ccss-lang/compiler-linux-arm64-gnu": "workspace:*",
+    "@ccss-lang/compiler-darwin-x64": "workspace:*",
+    "@ccss-lang/compiler-darwin-arm64": "workspace:*"
+  }
+}

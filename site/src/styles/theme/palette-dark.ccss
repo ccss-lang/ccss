@@ -1,0 +1,23 @@
+// The `palette` axis's `dark` variant: a file of its own, so its CSS is a chunk of its own,
+// loaded when the variant is first applied.
+//
+// As the light one, with the dark half of the theme.
+
+@palette[dark] {
+  --surface: var(--dark-surface);
+  --surface-raised: var(--dark-raised);
+  --surface-sunken: color-mix(in oklch, var(--surface), black 25%);
+  --text: var(--dark-text);
+  --text-muted: var(--dark-muted);
+  --border: color-mix(in oklch, var(--text) 20%, var(--surface));
+  --lit: color-mix(in oklch, var(--text) 8%, var(--surface));
+  --code-keyword: var(--dark-code-keyword);
+  --code-class: var(--dark-code-class);
+  --code-variant: var(--dark-code-variant);
+  --code-option: var(--dark-code-option);
+  --code-value: var(--dark-code-value);
+
+  /* toast */
+  --toast-background: var(--surface-raised);
+  --toast-color: var(--text);
+}

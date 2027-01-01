@@ -1,0 +1,42 @@
+# Rust build artifacts
+target/
+
+# Node / JS
+node_modules/
+dist/
+
+# Generated compiler output (written by `ccss` binary at runtime)
+out/
+
+# Put into a package only to pack it: the root LICENSE and skills/ (tools/prepack.mjs), and a
+# platform package's binary
+packages/**/LICENSE
+packages/platforms/*/bin/
+packages/vite-plugin/skills/
+
+# The VS Code extension, packaged, and the LICENSE put into it
+editors/vscode/LICENSE
+*.vsix
+
+# What Zed puts into its extension when it installs it from here
+editors/zed/grammars/
+editors/zed/extension.wasm
+
+# Python, from the scripts in tools/
+__pycache__/
+
+# Tree-sitter build artifacts
+tree-sitter-ccss/node_modules/
+tree-sitter-ccss/build/
+tree-sitter-ccss/bindings/node/build/
+tree-sitter-ccss/target/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Claude Code session data
+.claude/

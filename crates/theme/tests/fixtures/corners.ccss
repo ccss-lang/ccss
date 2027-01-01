@@ -1,0 +1,16 @@
+/* Corners: how large, what shape, and which. The shape is CSS's `corner-shape`: round, squircle,
+   bevel, or superellipse(K) for any other.
+
+     --corner-radius  how far in the corners reach
+     --corner-shape   round | squircle | bevel | superellipse(K)
+     --corner-set     which: top-left, top-right, bottom-right, bottom-left
+     --corner-border  a hairline round the edge: auto, on, or off
+     --corner-shadow  how dark the shadow is at its darkest, 0 (none) to 1 */
+
+@corners[default] {
+  --corner-radius: 12px;
+  --corner-shape: round;
+  --corner-set: top-left top-right bottom-right bottom-left;
+  --corner-border: auto;
+  --corner-shadow: 0.4;
+}

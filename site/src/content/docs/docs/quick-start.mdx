@@ -1,0 +1,165 @@
+---
+title: Quick start
+description: Add ccss to a Vite app.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components"
+
+**1. Install** the plugin and the runtime, beside Vite and TypeScript:
+
+```sh
+npm install @ccss-lang/runtime
+npm install --save-dev vite @ccss-lang/vite-plugin typescript
+```
+
+**2. Add the plugin:**
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite"
+import { ccss } from "@ccss-lang/vite-plugin"
+
+export default defineConfig({
+  plugins: [ccss()],
+})
+```
+
+It compiles every `.ccss` file under `src/`.
+
+**3. Write a class:**
+
+```ccss title="src/button.ccss"
+.button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover { opacity: 0.85; }
+
+  @variants {
+    intent {
+      primary { background: #2557d6; color: white; }
+      danger { background: #c62828; color: white; }
+    }
+  }
+}
+```
+
+**4. Import it.** `.button` is exported as `buttonStyles`:
+
+<Tabs syncKey="framework">
+  <TabItem label="React">
+
+```tsx title="src/Delete.tsx"
+import { buttonStyles } from "./button.ccss"
+
+export const Delete = () => (
+  <button className={buttonStyles({ intent: "danger" })}>
+    Delete
+  </button>
+)
+```
+
+  </TabItem>
+  <TabItem label="Vue">
+
+```vue title="src/Delete.vue"
+<script setup lang="ts">
+import { buttonStyles } from "./button.ccss"
+</script>
+
+<template>
+  <button :class="buttonStyles({ intent: 'danger' })">
+    Delete
+  </button>
+</template>
+```
+
+  </TabItem>
+  <TabItem label="Svelte">
+
+```svelte title="src/Delete.svelte"
+<script lang="ts">
+  import { buttonStyles } from "./button.ccss"
+</script>
+
+<button class={buttonStyles({ intent: "danger" })}>
+  Delete
+</button>
+```
+
+  </TabItem>
+  <TabItem label="Solid">
+
+```tsx title="src/Delete.tsx"
+import { buttonStyles } from "./button.ccss"
+
+export const Delete = () => (
+  <button class={buttonStyles({ intent: "danger" })}>
+    Delete
+  </button>
+)
+```
+
+  </TabItem>
+  <TabItem label="TypeScript">
+
+```ts title="src/main.ts"
+import { buttonStyles } from "./button.ccss"
+
+const button = document.createElement("button")
+button.className = buttonStyles({ intent: "danger" })
+button.textContent = "Delete"
+document.body.append(button)
+```
+
+  </TabItem>
+</Tabs>
+
+**5. Run it.** `npx vite` starts the dev server with HMR for style changes.
+
+**6. Build it.** `npx vite build` builds for production.
+
+## Typechecking
+
+The plugin writes each file's types into `node_modules/.cache/vite-plugin-ccss/types`. Two lines let
+TypeScript find them:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "allowArbitraryExtensions": true,
+    "rootDirs": ["src", "node_modules/.cache/vite-plugin-ccss/types"]
+  }
+}
+```
+
+The dev server and a build both fill that folder. In a fresh checkout, such as in CI, `ccss-types`
+fills it without either, so run it first:
+
+```json title="package.json"
+{
+  "scripts": {
+    "typecheck": "ccss-types && tsc --noEmit"
+  }
+}
+```
+
+For CI or a commit hook, [`ccss-check`](/docs/command-line/#check-a-project) does this in one command, and
+also compiles every file, checks the theme files and runs your type checker.
+
+If you import through an alias such as `@/`, give the alias that folder too:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*", "./node_modules/.cache/vite-plugin-ccss/types/*"] }
+  }
+}
+```
+
+## Next
+
+- [Classes and variants](/docs/classes/): what's exported, and how to call it
+- [Themes](/docs/themes/): light and dark, from the first frame
+- [Editors](/docs/editors/): completion and errors as you type
