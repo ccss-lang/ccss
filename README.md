@@ -12,11 +12,11 @@ can change from one release to the next.
 
 The compiler is a native binary that installs with the plugin, for:
 
-- Linux on x64 and arm64, with glibc 2.17 or later. The floor is read from the binaries' symbol
-  versions; they haven't yet been run on a glibc that old, and the arm64 binary hasn't yet run on
-  arm64 hardware.
-- macOS on x64 and arm64. Their binaries are built by the release workflow, which hasn't yet
-  run: none has been built or run.
+- Linux on x64 and arm64, with glibc 2.17 or later
+- macOS on x64 and arm64
+
+Each release's packages are installed in a fresh app on all four, which is then built, served and
+typechecked. The Linux binaries are also run on glibc 2.17.
 
 Not Windows, and not Linux with musl (Alpine): there the plugin stops with an error that names the
 platforms above. The plugin needs Node 20.19+ or 22.12+, and Vite 8 or later.

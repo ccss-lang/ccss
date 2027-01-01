@@ -57,7 +57,9 @@ they come from Spectrum 2's style functions, not from the ccss port, so later ch
 don't move them. Of 5,841 cases:
 
 - **StyleX and Panda draw Spectrum 2 more faithfully:** 52 and 35 cases unlike it, against ccss's
-  80. Their values are Spectrum 2's own winners per branch; ccss's port leans on the cascade.
+  80. Their values are Spectrum 2's own winners per branch; ccss's port leans on the cascade. In 4 of
+  the 80, the only difference is a value Spectrum 2 drops under a condition the port can't write;
+  CONTRIBUTING.md's contract counts the other 76.
 - **Interaction states:** ccss's row has them in CSS; the libraries' have them in JS, as Spectrum 2
   does. With states in JS, ccss's figure was 48,288 B (2026-12-08, before later compiler changes).
 - **Not measured:** Panda's atomic recipes (`cva`), the libraries with states in CSS, and their
