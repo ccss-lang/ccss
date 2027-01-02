@@ -1,0 +1,5 @@
+# zig, from the Zig project's own package on PyPI, which cargo-zigbuild finds as python3's `ziglang`.
+# The version is ZIG_VERSION in the workflows. One hash for each Linux runner: x64, then arm64.
+ziglang==0.15.2 \
+  --hash=sha256:806316453d1ede7174ed3fefb8e5348154629089c3bb5fe812dfd0e172fac130 \
+  --hash=sha256:edc0aa60ec964a4cf462d40f68d7de242ddf37fd9a80f2afaee6397059463230
