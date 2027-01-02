@@ -111,21 +111,23 @@ nothing.
 
 ## The contract
 
-A change to the compiler or the plugin is held to six lines. Each needs a corpus that isn't in
-this repository: an application of 213 `.ccss` files whose source isn't public ("the application"
-below), or a port of a design system written by a script in `tools/` from the system's npm packages:
-Spectrum 2 (`s2-port.py`) and Spectrum CSS (`spectrum-port.py`). Times are taken idle on an x86_64 laptop
-(AMD Ryzen 7 5700U, 16 threads). An ARM board (Orange Pi Zero 3) is measured too and reported, with
-no target.
+A change to the compiler or the plugin is held to six lines. Each needs a corpus that isn't in this
+repository: an application of 213 `.ccss` files whose source isn't public ("the application" below),
+or a port of a design system written by a script in `tools/` from the system's npm packages:
+Spectrum 2 (`s2-port.py`), Spectrum CSS (`spectrum-port.py`) and Bootstrap (`bootstrap-port.py`).
+Times are taken idle on an x86_64 laptop (AMD Ryzen 7 5700U, 16 threads). An ARM board (Orange Pi
+Zero 3) is measured too and reported, with no target.
 
 1. **Bytes on the Spectrum 2 port.** The production output, gzip and brotli, within 1 KB of the
    prototype's on the same port (`tools/s2-check.py`, mode `states-g`: 48,629 B gzip).
 2. **Drawing on the Spectrum 2 port.** Cases where the production build draws unlike Spectrum 2:
    no more than the dev build's on the same port (76), counted by `tools/s2-check.py`.
-3. **The application and the Spectrum CSS port.** Lines 1 to 3 of `tools/cascade-check.py` at 0 on the
-   application: production draws what dev draws, no style depends on which CSS loaded first, and
-   every media query takes effect when it matches. On both, production's bytes no more than a class
-   per component with short names (`tools/size-check.py`).
+3. **The application and the ports of Spectrum CSS and Bootstrap.** Lines 1 to 3 of
+   `tools/cascade-check.py` at 0 on the application: production draws what dev draws, no style
+   depends on which CSS loaded first, and every media query takes effect when it matches. On it and
+   on the Spectrum CSS port, production's bytes no more than a class per component with short names
+   (`tools/size-check.py`). On the Bootstrap port, which has little for production to share, no more
+   than 1% over it (`--within 1`; 0.1% in 0.1.0).
 4. **Build.** The application's production `--build` within 100 ms median (`tools/build-check.py`). The
    Spectrum CSS port's time is reported, with no target.
 5. **Hot reload, fast and accurate** (`tools/hmr-check.mjs`). In a Vite dev server with the plugin,

@@ -5,7 +5,7 @@ description: What ccss is measured on, how, and where other tools do better.
 
 Every change to the compiler or the Vite plugin is held to six lines, the contract in
 [CONTRIBUTING.md](https://github.com/ccss-lang/ccss/blob/main/CONTRIBUTING.md#the-contract).
-The figures below were measured on 2026-12-31, before the first release, on an AMD Ryzen 7 5700U
+The figures below were measured between 2026-12-31 and 2027-01-01, on an AMD Ryzen 7 5700U
 (16 threads), idle, unless a row says otherwise.
 
 ## The corpora
@@ -14,6 +14,9 @@ The figures below were measured on 2026-12-31, before the first release, on an A
 - **Spectrum 2:** Adobe's Spectrum 2 (1.9.0), its style functions ported to ccss by a script
   (`tools/s2-port.py`) from the npm package.
 - **Spectrum CSS:** Adobe's Spectrum CSS, ported the same way (`tools/spectrum-port.py`).
+- **Bootstrap:** Bootstrap 5.3.9's stylesheet, ported the same way (`tools/bootstrap-port.py`).
+- **immich:** the web client of immich 3.4.2, an app written with Tailwind 4.3.3, its class lists ported
+  by a script (`tools/tailwind-port.mjs`).
 
 ## Dev: a save, to the repaint
 
@@ -24,19 +27,19 @@ of five kinds (a value in one class, in a class others compose, in a variant, a 
 
 | | p90 |
 |---|---|
-| ccss, each kind of edit | 71.7–77.8 ms |
+| ccss, each kind of edit | 71.9–79.5 ms |
 | Contract | at most 100 ms |
 
 After every edit the page drew what a fresh load of the same sources draws (240 edits), and no
 edit reloaded the page. Two kinds are measured apart, with no target: adding or removing an
-`@inject`, whose theme sync rewrites two theme files, 103.0 ms p90; and adding or removing a class,
-which reloads the page by design, 375.0 ms p90.
+`@inject`, whose theme sync rewrites two theme files, 107.7 ms p90; and adding or removing a class,
+which reloads the page by design, 380.9 ms p90.
 
 ## Production build
 
 | | median |
 |---|---|
-| The application's `--build`, 213 files | 82.9 ms |
+| The application's `--build`, 213 files | 83.8 ms |
 | Contract | at most 100 ms |
 
 ## Bytes against other tools: Spectrum 2's styles
@@ -67,10 +70,48 @@ don't move them. Of 5,841 cases:
 
 ## Bytes against a class per component
 
-On the application and on Spectrum CSS, production's bytes against the same styles written as one class
-per component with short names (`tools/size-check.py`), gzip:
+Production's bytes, CSS and class names together, against the same styles written as one class per
+component with short names (`tools/size-check.py`), gzip:
 
-| | ccss | a class per component |
+| | ccss | a class per component | |
+|---|---|---|---|
+| The application | 27,262 B | 31,013 B | −12.1% |
+| Spectrum CSS | 116,869 B | 132,479 B | −11.8% |
+| Bootstrap (0.1.0, 2027-01-01) | 36,634 B | 36,598 B | +0.1% |
+
+How much you save depends on how much your components repeat each other. Production writes a
+declaration once for all the classes that have it, and an element then carries more class names.
+
+- **More components save more.** These are random parts of the application, seven of each size, each
+  built on its own with 0.1.0 (2027-01-01). The totals are medians:
+
+  | Component files | CSS alone | CSS and class names |
+  |---|---|---|
+  | 9 to 15 | −5.0% | −3.4% |
+  | 19 to 26 | −7.9% | −4.3% |
+  | 37 to 42 | −10.9% | −4.2% |
+  | 56 to 60 | −13.9% | −5.2% |
+  | 92 to 94 | −18.1% | −7.6% |
+  | 134 to 137 | −22.8% | −10.4% |
+  | all 179, and 34 files of themes | −25.1% | −12.1% |
+
+- **A library of utility classes saves nothing.** Of Bootstrap's 1,928 classes, 1,269 hold only
+  `!important` declarations, which production leaves whole. What the CSS saves elsewhere, the class
+  names use up. Bootstrap's own minified file is 30,836 B, without the class names in a page's markup.
+
+## Bytes against Tailwind: immich
+
+immich's CSS and the class lists in its source, as Tailwind builds them and as ccss does from the
+same lists (`tools/tailwind-size.py`, 0.1.0, 2027-01-01):
+
+| | gzip | Brotli |
 |---|---|---|
-| The application | 27,262 B | 31,013 B |
-| Spectrum CSS | 116,869 B | 132,479 B |
+| ccss | 37,079 B | 32,303 B |
+| Tailwind | 44,971 B | 36,145 B |
+| | −17.5% | −10.6% |
+
+Most of the difference is the class lists, 13,863 B against 20,115 B with gzip. With Brotli, ccss's CSS
+alone is the larger, 19,617 B against 18,551 B. The JavaScript around the lists isn't counted on either
+side: `tailwind-merge` and the like, or ccss's runtime. Each list was drawn in headless Chrome both ways, in its
+states and at four window widths, and no property differed (`tools/tailwind-draw.py`; 7 of the 1,875
+lists have nested rules, which it doesn't draw). This is one app, and its styles were written for Tailwind.

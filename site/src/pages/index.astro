@@ -54,7 +54,7 @@ const stats = [
     detail: "p90 for each of five kinds of edit, in an application of 213 .ccss files. After each of 240 edits the page matched a fresh load, and none reloaded it. Adding or removing a class does reload, by design.",
   },
   {
-    figure: "83",
+    figure: "84",
     unit: "ms",
     label: "Production build",
     detail: "Median for the same 213 files, compiled together as one project.",
@@ -66,10 +66,10 @@ const stats = [
     detail: "CSS and JS together, on a port of them. StyleX: 65.2\u00a0KB. Panda: 79.3\u00a0KB. Spectrum 2's own build: 43.8\u00a0KB.",
   },
   {
-    figure: ">10",
+    figure: "18",
     unit: "%",
-    label: "Smaller than one class per component",
-    detail: "Gzipped, CSS and class names together, on the 213-file application.",
+    label: "Smaller than Tailwind's build",
+    detail: "Gzipped, CSS and class names together, for immich's web client, with its class lists converted by a script. Against one class per component, the 213-file application is 12% smaller, and Bootstrap is about the same size.",
   },
 ]
 
@@ -153,8 +153,8 @@ const description = "Write your styles in CSS and import them as typed classes i
 
       <h2 class={sectionTitleStyles}>Measured</h2>
       <p class={sectionLedeStyles}>
-        Every change to the compiler and the Vite plugin is held to six measured targets. These figures
-        are for four of them.
+        Every change to the compiler and the Vite plugin is held to six measured targets. Three of these
+        figures are for them, and the last is a comparison with Tailwind.
       </p>
       <div class={statsStyles}>
         {
@@ -168,8 +168,8 @@ const description = "Write your styles in CSS and import them as typed classes i
         }
       </div>
       <p class={statsSourceStyles}>
-        On an AMD Ryzen 7 5700U, December 2026. <a href="/docs/numbers/">How each was measured</a>,
-        and where the others do better.
+        On an AMD Ryzen 7 5700U, December 2026 and January 2027.
+        <a href="/docs/numbers/">How each was measured</a>, and where the others do better.
       </p>
 
       <section class={featuresStyles}>
