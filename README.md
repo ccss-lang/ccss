@@ -150,11 +150,12 @@ either, so run it before `tsc`:
     "typecheck": "ccss-types && tsc --noEmit"
 ```
 
-`ccss-check` does all of it in one command, for CI, a commit hook or a coding agent. It compiles every
-`.ccss` file and lists what's wrong in all of them (while any doesn't parse, only those), says which
-theme files are out of date, and runs the project's own `tsc`, or `vue-tsc` or `svelte-check` where it
-has `.vue` or `.svelte` files, over `tsconfig.json` and every config that refers to. It changes none of
-your files, and exits 1 if anything but a warning is found.
+`ccss-check` does all of it in one command, for CI, a commit hook or a coding agent. It compiles
+every `.ccss` file and lists what's wrong in all of them (while any doesn't parse, only those),
+finds two classes that the app puts together in both orders, says which theme files are out of date,
+and runs the project's own `tsc`, or `vue-tsc` or `svelte-check` where it has `.vue` or `.svelte`
+files, over `tsconfig.json` and every config that refers to. It changes none of your files, and
+exits 1 if anything but a warning is found.
 
 With a path alias such as `@/` for `src/`, give the alias the mirror as a second target:
 `"paths": { "@/*": ["./src/*", "./node_modules/.cache/vite-plugin-ccss/types/*"] }`.
@@ -518,10 +519,15 @@ reads the app's `.jsx`, `.tsx`, `.js`, `.ts`, `.svelte`, `.vue` and `.astro` fil
 component through the props it's passed in. In Vue, a class given to a component goes on its root
 element, after the root's own, and is read as such.
 
-Two places that put the same two classes in opposite orders can't both be kept: the build says which
-it didn't keep. Some classes are put together where the plugin can't see it (see [Limits](#limits)).
-For those, the dev server looks at the class lists of the page that's open, and warns of two classes
-that set one property with nothing to order them.
+Two places that put the same two classes in opposite orders can't both be kept, where the order
+shows: the build says which it didn't keep, and `ccss-check` fails. Some classes are put together
+where the plugin can't see it (see [Limits](#limits)). For those, the dev server looks at the class
+lists of the page that's open, and warns of two classes that set one property with nothing to order
+them.
+
+Write a class's rules in it. `.button:hover { … }` at a file's top comes after every class, so it
+would win over a `&:hover` in a class that `.button` is given, or in one that composes it; the same
+goes for `.button` in a top-level `@media`. The build warns of both.
 
 ### Cascade layers
 
@@ -690,19 +696,23 @@ then, the editor says what's missing.
 - **`@compose` doesn't order two `!important`s.** Where a class and one it composes, or two it
   composes, both set a property with `!important`, the class written later in the file wins,
   wherever the `@compose` is written; between two files, the one whose sheet loads last. One
-  `!important` beats declarations without it, as in CSS.
+  `!important` beats declarations without it, as in CSS. The build warns where two meet. Don't use
+  `!important` to make one class win over another: write the winner later. It's for styles ccss
+  doesn't control, such as inline styles set by a script.
 - **A reference sheet's class comes alone.** Another class its rules name stays as written:
   `.btn.btn-lg { … }`, for a composed `btn-lg`, needs `btn` itself on the element, composed or not. A
   class with a rule under an at-rule other than `@media`, `@supports` and `@container`, such as
   `@starting-style`, is an error, and so is one with states, at-rules or nested rules in the `@compose`
   of a state block, a nested class or an at-rule block, which copies declarations alone.
-- **Some classes can't be followed to the element they're put on.** One kept in state, in a context or in
-  a store, one given by `cloneElement`, props split by a function that isn't named for them (Solid's
-  `splitProps`), and a component that nothing imports by name (Nuxt's auto-imports, a component looked
-  up as the app runs) aren't read for [the order of a class passed in](#a-class-passed-in), and neither
-  is anything in `"scoped"` resolution or without the Vite plugin. The two classes are then in the order
-  they'd have had, which can differ between dev and production. The dev server's warning needs a
-  `.ccss` import that runs in the page, so an Astro page with no script of its own gets none.
+- **Some classes can't be followed to the element they're put on.** A class name stored in state, in
+  a context or in a store (state that picks a variant, sets a data attribute or chooses between
+  classes is fine), one given by `cloneElement`, props split by a function that isn't named for them
+  (Solid's `splitProps`), and a component that nothing imports by name (Nuxt's auto-imports, a
+  component looked up as the app runs) aren't read for [the order of a class passed
+  in](#a-class-passed-in), and neither is anything in `"scoped"` resolution or without the Vite
+  plugin. The two classes are then in the order they'd have had, which can differ between dev and
+  production. The dev server's warning needs a `.ccss` import that runs in the page, so an Astro
+  page with no script of its own gets none.
 - **No rule named for an id.** `#main { … }` is an error that says what to write: `.main`, or, to
   style the element whose id is `main`, `#main { … }` inside `@layer base { … }`.
 - **No `@scope`.** A `.ccss` file with `@scope` doesn't compile

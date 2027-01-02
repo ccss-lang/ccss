@@ -838,6 +838,9 @@ impl Server {
         match self.files.global.build(&references_of) {
             Err(errors) => errors.into_iter().for_each(|e| found(e, severity::ERROR)),
             Ok(build) => {
+                // Without the app's code, those of classes that meet by `@compose`.
+                let unkept = build.imports.uses.warnings.values().flatten();
+                unkept.for_each(|w| found(w.clone(), severity::WARNING));
                 // Each file's checks over its own components, which are contiguous in
                 // `combined`, as the daemon runs them before it writes the file's output.
                 let mut ranges: HashMap<&PathBuf, (usize, usize)> = HashMap::new();

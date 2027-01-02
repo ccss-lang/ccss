@@ -48,8 +48,9 @@ For TypeScript to find the types, add two lines to `tsconfig.json`'s `compilerOp
 "rootDirs": ["src", "node_modules/.cache/vite-plugin-ccss/types"]
 ```
 
-`ccss-check` compiles every `.ccss` file, says which theme files are out of date and runs your
-project's own type checker, for CI or a commit hook: it exits 1 if anything but a warning is found.
+`ccss-check` compiles every `.ccss` file, finds two classes your code puts together in both orders,
+says which theme files are out of date and runs your project's own type checker, for CI or a commit
+hook: it exits 1 if anything but a warning is found.
 
 The [README](https://github.com/ccss-lang/ccss#readme) has the rest: the language, themes, the
 plugin's options, Tailwind and editor setup.

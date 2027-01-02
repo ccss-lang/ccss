@@ -26,6 +26,7 @@ pub struct MediaBlock<'a> {
     pub condition: &'a str, // e.g. "(min-width: 768px)"
     /// Its body, braces included, as written less ccss's `//` comments ([`crate::opaque_text`]).
     pub body: std::borrow::Cow<'a, str>,
+    pub span: Span,
 }
 
 /// A top-level `@constants` block. Emits `:root { ... }`

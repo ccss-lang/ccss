@@ -24,7 +24,7 @@ import { COMMENT, SCRIPT, STYLE, TEMPLATE, blank, given, tags, type Code, type T
 export interface Use {
   over: string
   under: string
-  /** Where the app puts them together. */
+  /** Where the app puts them together: `<path from the root>:<line>:<column>`. */
   at: string
 }
 
@@ -1024,7 +1024,8 @@ export class ClassUses {
           if (over === under || (out.has(key) && (out.get(key)!.sure || !sure))) return
           let line = m.lines.findIndex((l) => l > s.at)
           if (line < 0) line = m.lines.length
-          out.set(key, { over, under, at: `${relative(this.root, file)}:${line}`, sure })
+          const column = s.at - m.lines[line - 1] + 1
+          out.set(key, { over, under, at: `${relative(this.root, file)}:${line}:${column}`, sure })
         }
         const pair = (f: Flat): void => {
           if (Array.isArray(f)) return

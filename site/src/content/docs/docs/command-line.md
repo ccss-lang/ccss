@@ -23,11 +23,13 @@ Run them with `npx`, or from a script in `package.json`.
 
 - compiles every `.ccss` file and lists all the errors and warnings, each with its file and line. While any
   file fails to parse, it lists only the parse errors
+- finds two classes your code [puts together in both orders](/docs/order/#what-the-compiler-checks), since
+  only one can be kept. It reads the order in your components, as a build does
 - names the [theme files](/docs/theme-variables/) that are out of date
 - runs your type checker, which finds a variant that doesn't exist or a class that's gone: `vue-tsc` where
   you have `.vue` files, `svelte-check` where you have `.svelte` files, otherwise `tsc`
 
-It exits 1 if it finds anything but a warning. If it can't check some types, because there's no
+It exits 1 if it finds anything but a [warning](/docs/order/#what-the-compiler-checks). If it can't check some types, because there's no
 `tsconfig.json` or `vue-tsc` isn't installed, it says which, and that alone doesn't fail it.
 
 ```text

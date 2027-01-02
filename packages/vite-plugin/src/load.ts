@@ -1,7 +1,7 @@
 // What the package's commands share: the project's own ccss plugin, from its Vite config, so that
 // `binary`, `srcDir`, `cacheDir` and the rest are the ones the app uses.
 
-import { dirname, resolve } from "node:path"
+import { resolve } from "node:path"
 import { loadConfigFromFile, type Plugin } from "vite"
 import type { CCSSPluginApi } from "./options.js"
 
@@ -10,8 +10,8 @@ export interface Loaded {
   api: CCSSPluginApi
   /** The Vite config's own root, else the folder given. */
   root: string
-  /** The folder the Vite config is in. */
-  viteDir: string
+  /** The Vite config's file. */
+  configFile: string
 }
 
 /** The value after `flag` in `argv`. */
@@ -51,6 +51,6 @@ export async function loadPlugin(argv: string[], entry: keyof CCSSPluginApi): Pr
   return {
     api: ccss.api as CCSSPluginApi,
     root: loaded.config.root ? resolve(root, loaded.config.root) : root,
-    viteDir: dirname(loaded.path),
+    configFile: loaded.path,
   }
 }

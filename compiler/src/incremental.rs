@@ -455,6 +455,8 @@ impl IncrementalProject {
         // 5. Whole-program resolve — shared with build_global.
         let outside_from = combined.len();
         let source_of = |p: &Path| self.files.get(p).map(|f| &*f.src);
+        let rest: Vec<(&Path, &PassThrough)> =
+            paths.iter().map(|p| (p.as_path(), &self.files[p].lowered.as_ref().unwrap().passthrough)).collect();
         let (imports, file_origins) = module_loader::resolve_merged(
             &mut combined,
             &mut comp_file,
@@ -462,6 +464,7 @@ impl IncrementalProject {
             &source_of,
             references_of,
             uses,
+            &rest,
         )?;
 
         Ok(IncrementalBuild {

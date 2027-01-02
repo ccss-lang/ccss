@@ -10,7 +10,7 @@ import { MET_EVENT, askUnordered } from "./met.js"
 import type { Project } from "./project.js"
 import { ClassUses, type Use } from "./uses.js"
 
-type ResolveImport = (source: string, from: string) => Promise<string | null>
+export type ResolveImport = (source: string, from: string) => Promise<string | null>
 
 export class ClassOrder {
   /** The app's sources, read for the classes they put together on one element; none in scoped mode. */
@@ -52,6 +52,11 @@ export class ClassOrder {
   /** The pairs, as the compiler takes them. */
   get keys(): string[] {
     return this.uses.map(useKey)
+  }
+
+  /** Find imports with `find`, for the `ccss-check` command: it has no hook's context to do it. */
+  resolveWith(find: ResolveImport): void {
+    this.resolveImport = find
   }
 
   /** Read the app's sources whole, for a build that starts. `context` is the hook's, which may have no resolver. */
@@ -110,16 +115,22 @@ export class ClassOrder {
     if (this.classUses?.reads(file) && this.classUses.moved(file)) this.moved = true
   }
 
-  /** Say which pairs of classes the build couldn't put in the order the app has them in. */
-  sayUnmet(results: BatchResult, warn?: (message: string) => void): void {
-    const said = (results.unmet ?? []).map((key) => {
+  /** The pairs of classes the build couldn't put in the order the app has them in: where, and why. */
+  unmet(results: BatchResult): { at: string; message: string }[] {
+    return (results.unmet ?? []).map((key) => {
       const [over, under] = key.split("\t")
-      const at = this.uses.find((u) => useKey(u) === key)?.at
+      const at = this.uses.find((u) => useKey(u) === key)!.at
       const other = this.uses.find((u) => u.over === under && u.under === over)?.at
-      const why = other ? `${other} puts them the other way round` : `${under} is over it elsewhere, by a @compose or another use`
-      return `${at}: ${over} can't win over ${under} here: ${why}`
+      const why = other
+        ? `${other} puts them the other way round. Put them in the same order in both places, or, in one of them, use a class that composes the two`
+        : `${under} is over it elsewhere, by a @compose or another use`
+      return { at, message: `${over} can't win over ${under} here: ${why}` }
     })
-    this.messages.sayWarnings("uses", said, warn)
+  }
+
+  /** Say them. */
+  sayUnmet(results: BatchResult, warn?: (message: string) => void): void {
+    this.messages.sayWarnings("uses", this.unmet(results).map(({ at, message }) => `${at}: ${message}`), warn)
   }
 
   /** Take the class lists `server`'s pages send. */
