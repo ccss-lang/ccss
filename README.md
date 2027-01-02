@@ -304,6 +304,21 @@ variable is written
 once, into the axis's `@constants[palette] { }` block (write the block, empty, for it to fill),
 which sets it on `:root` whatever the variant.
 
+#### Writing the variables out
+
+With `"inline": "injected"` in `ccss.json`, a production build writes out a minted variable whose value
+the theme doesn't change. Where each variant has `--card-background: var(--accent)`, or `@constants` does,
+`.card` is given `background: var(--accent)`, as a class that says so itself is, and `--card-background` is
+in none of the CSS. Dev keeps every variable, and your theme files aren't changed.
+
+A variable stays wherever its value could draw something else: where a variant sets it to another value
+or not at all, where its name is written anywhere else in the project, where its value reads a variable
+that's set on anything but `:root`, and where its value depends on where it's written (`url()`, `attr()`).
+
+ccss sees the `.ccss` files and the reference sheets. Leave the setting out where a script, or a theme
+from outside the project, sets or reads a minted variable. An axis is taken to have one of its
+variants on.
+
 ## The language
 
 A `.ccss` file is CSS, with `//` comments as well as `/* */` (a `//` comment starts after a `;`,
@@ -573,6 +588,7 @@ the nearest above each file). Every key is optional, and any other key is an err
 | Key | Default | |
 |---|---|---|
 | `generators` | none | The programs that write reference sheets, by name. There's one, `tailwind`, whose `entry` is the app's Tailwind CSS file ([Tailwind](#tailwind)). |
+| `inline` | `"none"` | `"injected"`: production writes out the values of the variables `@inject` mints, where the theme doesn't change them ([Writing the variables out](#writing-the-variables-out)). |
 | `prefix` | two characters hashed from the package's name | Starts every class name in production, so two separately built stylesheets on one page don't collide. `""` for none, where no other stylesheet's classes are on the page. |
 | `references` | none | Reference sheets: CSS files whose custom properties count as declared (set, or named by `@property`) and whose classes `@compose` takes ([Composition](#composition-compose)), read and never written out. Each is a path from `ccss.json`'s folder (`"./outside.css"`), a file of a package in `node_modules` (`"some-ui/dist/vars.css"`), or `{ "sheet", "package", "versions" }`. With the last, when the package installed isn't one of the versions (`"0.13"` is any 0.13.x), the build and the editor say so once. |
 | `resolution` | `"global"` | `"global"`: one namespace for the whole project. `"scoped"`: a file composes only its own classes and those of the files it `@import`s, and two files may each have a class of the same name ([Scoped files](#scoped-files)). |

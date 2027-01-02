@@ -8,6 +8,8 @@
 - Two classes put together in both orders are reported only where the order shows: not where they set
   a property to the same value, or where specificity settles it. The message has the column, and says
   what to do.
+- `"inline": "injected"` in `ccss.json`: production writes the value in place of a variable that
+  `@inject` mints, where every variant of the theme sets it to the same one.
 - A warning for a class's rule written outside it (`.button:hover { … }` at a file's top) that wins
   over a class written to win over its own.
 - A warning for two classes that meet and set a property with `!important`, which ccss doesn't put in

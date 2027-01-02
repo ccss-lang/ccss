@@ -1,4 +1,4 @@
-use ccss_compiler::{ast, atomize::{self, Reach}, compile, config::{self, ProjectConfig, ThemeConfig}, diag, emit, format, incremental, lower, lsp, module_loader, outside, paths, references::{self, Declared, References}, scoped, theme_sync, tsgen, uses::Uses, CCSSDocument};
+use ccss_compiler::{ast, atomize::{self, Reach}, compile, config::{self, ProjectConfig, ThemeConfig}, diag, emit, format, incremental, inline, lower, lsp, module_loader, outside, paths, references::{self, Declared, References}, scoped, theme_sync, tsgen, uses::Uses, CCSSDocument};
 use std::{borrow::Cow, collections::HashMap, env, fs, io::Read, path::{Component, Path, PathBuf}};
 
 fn main() {
@@ -375,6 +375,27 @@ fn references_of(start: &Path) -> (Option<PathBuf>, References) {
     (config, refs)
 }
 
+/// Before a production build of the project `sources`: sets the variables it writes out as their
+/// values, where the `ccss.json` at `config` asks for that ([`config::Inline`]), and says whether
+/// there are any.
+fn inline_variables(config: Option<&Path>, sources: &[(PathBuf, String)], refs: &References) -> Result<bool, String> {
+    let Some(config) = config else { return Ok(false) };
+    let name = config.display().to_string();
+    let text = fs::read_to_string(config).map_err(|e| diag::whole(&name, &e.to_string()))?;
+    if config::Inline::from_json(&text).map_err(|e| diag::whole(&name, &e.message))? == config::Inline::Injected {
+        inline::set(inline::plan(sources, refs));
+    }
+    Ok(inline::any())
+}
+
+/// [`inline_variables`] for `--batch`, from the project's `files`; nothing in dev.
+fn inline_files(dev: bool, config: Option<&Path>, files: &[PathBuf], refs: &References) -> Result<(), Vec<String>> {
+    if dev || config.is_none() {
+        return Ok(());
+    }
+    inline_variables(config, &module_loader::read_sources(files)?, refs).map(|_| ()).map_err(|e| vec![e])
+}
+
 /// What a build says of its reference sheets ([`References`]), before its jobs' lines: each
 /// warning once, as `WARN\t<ccss.json>\t<warning>`, said of no job.
 fn reference_warnings(config: Option<&Path>, refs: &References) -> String {
@@ -723,6 +744,18 @@ fn emit_resolved(
 
     let io = |e: std::io::Error| diag::whole(path, &e.to_string());
     fs::create_dir_all(out_dir).map_err(io)?;
+
+    // The variables a production build writes out as their values have no definition.
+    let (kept_tokens, kept_constants, kept_themes): (Vec<_>, Vec<_>, Vec<_>);
+    let (tokens, constants, themes) = if inline::any() {
+        let kept = |p: &[_]| inline::kept(p);
+        kept_tokens = tokens.iter().map(|b| ast::TokensBlock { properties: kept(&b.properties) }).collect();
+        kept_constants = constants.iter().map(|b| ast::ConstantsBlock { properties: kept(&b.properties), ..b.clone() }).collect();
+        kept_themes = themes.iter().map(|b| ast::ThemeBlock { properties: kept(&b.properties), ..b.clone() }).collect();
+        (&kept_tokens[..], &kept_constants[..], &kept_themes[..])
+    } else {
+        (tokens, constants, themes)
+    };
 
     // Production leaves out an `@property` rule that registers nothing a browser reads, before any
     // rule is given its layer ([`ast::CssRule::registers_nothing`]). Dev writes it.
@@ -1176,6 +1209,11 @@ fn run_batch(
         out.push_str(&reference_warnings(config.as_deref(), &refs));
         let texts: Vec<String> = files.iter().filter_map(|f| fs::read_to_string(f).ok()).collect();
         let declared = Declared::of_sources(texts.iter().map(String::as_str), &refs);
+        if let Err(e) = inline_files(dev, config.as_deref(), &files, &refs) {
+            out.push_str(&failed_lines(&jobs, &e));
+            print!("{out}");
+            return Ok(());
+        }
         match module_loader::load_global(&files, &refs) {
             Ok(resolved) => {
                 // Emit the project-wide theme manifest once for the whole batch.
@@ -1247,6 +1285,13 @@ fn run_batch(
                 Declared::of_sources(texts.iter().map(String::as_str), &refs)
             }
         };
+        let root = config.as_deref().and_then(Path::parent);
+        let files = root.map(references::project_sheets).unwrap_or_default();
+        if let Err(e) = inline_files(dev, config.as_deref(), &files, &refs) {
+            out.push_str(&failed_lines(&jobs, &e));
+            print!("{out}");
+            return Ok(());
+        }
         for (input_path, out_dir) in &jobs {
             let mut warnings = Vec::new();
             let result = compile_one(
@@ -1393,6 +1438,23 @@ fn run_build(
                     return Ok(());
                 }
             };
+        }
+    }
+
+    // The variables written out as their values are known from the themes as synced, and change what
+    // the classes are made of: the build is redone with them.
+    if !dev {
+        let again = inline_variables(config.as_deref(), built_from, &refs)
+            .map_err(|e| vec![e])
+            .and_then(|any| any.then(|| module_loader::build_used(built_from, &refs, &uses)).transpose());
+        match again {
+            Ok(Some(b)) => build = b,
+            Ok(None) => {}
+            Err(errs) => {
+                report_all(&mut out, errs);
+                print!("{out}");
+                return Ok(());
+            }
         }
     }
 

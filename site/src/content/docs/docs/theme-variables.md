@@ -60,6 +60,33 @@ A property that doesn't change between variants can be a constant:
 Its variable is written once, in the axis's `@constants[palette] { }` block. Write the block, empty, for the
 plugin to fill.
 
+## Leaving the variables out of production
+
+Often an injected property is set to the same thing in every variant:
+
+```ccss title="src/theme.ccss"
+@palette[light] {
+  --accent: #2557d6;
+  --toast-background: var(--accent);
+}
+
+@palette[dark] {
+  --accent: #7aa2ff;
+  --toast-background: var(--accent);
+}
+```
+
+With `"inline": "injected"` in `ccss.json`, a production build gives `.toast` the value itself,
+`background: var(--accent)`, and leaves `--toast-background` out of the CSS. In dev the variable is still
+there, and your theme files don't change.
+
+A variable stays if writing its value could change what's drawn. That's when a variant sets it to
+something else or doesn't set it, when its name is written anywhere else in your `.ccss` files, or when its
+value reads a variable that's set on something other than `:root`.
+
+ccss can't see your scripts. If one sets or reads an injected variable, or if you load a theme from
+outside the project, leave this setting out.
+
 ## In CI
 
 [`ccss-check`](/docs/command-line/#check-a-project) fails when a theme file is out of date, and checks the

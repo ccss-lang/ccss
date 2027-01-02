@@ -153,12 +153,44 @@ pub struct ProjectConfig {
     pub references: Vec<Reference>,
     /// Its `prefix` ([`prefix_from_json`]); none when it has no `prefix`.
     pub prefix: Option<String>,
+    pub inline: Inline,
+}
+
+/// Which variables a production build writes out as their values (`inline`): see [`crate::inline`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Inline {
+    /// `"none"`, the default.
+    #[default]
+    None,
+    /// `"injected"`: those `@inject` mints.
+    Injected,
+}
+
+impl Inline {
+    /// The `inline` of `ccss.json`'s text `input`, read alone, as [`Resolution::from_json`] reads the
+    /// mode.
+    pub fn from_json(input: &str) -> Result<Inline, ConfigError> {
+        match parse_json(input)? {
+            Json::Object(entries) => {
+                entries.into_iter().find(|(k, _)| k == "inline").map_or(Ok(Inline::None), |(_, v)| Inline::from_value(v))
+            }
+            _ => Err(ConfigError::new("ccss.json: top level must be an object")),
+        }
+    }
+
+    fn from_value(value: Json) -> Result<Inline, ConfigError> {
+        match value {
+            Json::String(s) if s == "none" => Ok(Inline::None),
+            Json::String(s) if s == "injected" => Ok(Inline::Injected),
+            _ => Err(ConfigError::new("ccss.json: 'inline' must be \"none\" or \"injected\"")),
+        }
+    }
 }
 
 impl ProjectConfig {
     /// Parse and validate a `ccss.json` document: its `resolution` ([`Resolution`]), its
     /// `themeAxes` ([`ThemeConfig::from_json`]), its `references` and `generators` ([`Reference`])
-    /// and its `prefix` ([`prefix_from_json`]). A key that's none of them is an error, which names the
+    /// its `prefix` ([`prefix_from_json`]) and its `inline` ([`Inline`]). A key that's none of them is an error, which names the
     /// key it may be a misspelling of, or else says the theme axes go under `themeAxes`.
     pub fn from_json(input: &str) -> Result<ProjectConfig, ConfigError> {
         let Json::Object(entries) = parse_json(input)? else {
@@ -173,16 +205,17 @@ impl ProjectConfig {
                 "references" => config.references = Reference::list_from_value(value)?,
                 "generators" => generated = Reference::generated_from_value(value)?,
                 "prefix" => config.prefix = Some(prefix_from_value(value)?),
+                "inline" => config.inline = Inline::from_value(value)?,
                 _ => {
-                    const KEYS: [&str; 5] =
-                        ["generators", "prefix", "references", "resolution", "themeAxes"];
+                    const KEYS: [&str; 6] =
+                        ["generators", "inline", "prefix", "references", "resolution", "themeAxes"];
                     let message = match crate::checks::nearest(&key, KEYS) {
                         Some(near) => {
                             format!("ccss.json: unknown key '{key}'; did you mean '{near}'?")
                         }
                         None => format!(
-                            "ccss.json: unknown key '{key}': its keys are 'generators', 'prefix', \
-                             'references', 'resolution' and 'themeAxes', and a theme axis goes \
+                            "ccss.json: unknown key '{key}': its keys are 'generators', 'inline', \
+                             'prefix', 'references', 'resolution' and 'themeAxes', and a theme axis goes \
                              under 'themeAxes' ({{ \"themeAxes\": {{ \"{key}\": … }} }})"
                         ),
                     };
@@ -800,7 +833,7 @@ mod tests {
         let flat = ProjectConfig::from_json(r#"{ "palette": ["color"] }"#).unwrap_err().message;
         assert_eq!(
             flat,
-            "ccss.json: unknown key 'palette': its keys are 'generators', 'prefix', 'references', \
+            "ccss.json: unknown key 'palette': its keys are 'generators', 'inline', 'prefix', 'references', \
              'resolution' and 'themeAxes', and a theme axis goes under 'themeAxes' ({ \
              \"themeAxes\": { \"palette\": … } })"
         );
@@ -824,6 +857,17 @@ mod tests {
             "ccss.json: 'prefix' \"1x\": a prefix is empty, or a letter or `_` then letters, digits, `_` or `-`"
         );
         assert_eq!(prefix_from_json(r#"{ "prefix": 2 }"#).unwrap_err().message, "ccss.json: 'prefix' must be a string, \"\" for none");
+    }
+
+    #[test]
+    fn inline_is_none_or_injected() {
+        assert_eq!(Inline::from_json(r#"{ "inline": "injected", "resolution": "local" }"#).unwrap(), Inline::Injected);
+        assert_eq!(Inline::from_json(r#"{ "inline": "none" }"#).unwrap(), Inline::None);
+        assert_eq!(Inline::from_json("{}").unwrap(), Inline::None);
+        let said = "ccss.json: 'inline' must be \"none\" or \"injected\"";
+        assert_eq!(Inline::from_json(r#"{ "inline": true }"#).unwrap_err().message, said);
+        assert_eq!(ProjectConfig::from_json(r#"{ "inline": "all" }"#).unwrap_err().message, said);
+        assert_eq!(ProjectConfig::from_json(r#"{ "inline": "injected" }"#).unwrap().inline, Inline::Injected);
     }
 
     /// The mode is read alone: an error elsewhere in the file doesn't hide it.

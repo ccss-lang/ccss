@@ -18,6 +18,7 @@ error.
 | `themeAxes` | none | Which theme axis each property that an `@inject` names belongs to. See [theme variables](/docs/theme-variables/). |
 | `references` | none | Stylesheets you didn't write in ccss, whose custom properties and classes you use. |
 | `generators` | none | Programs that write such stylesheets. There's one, [`tailwind`](/docs/tailwind/). |
+| `inline` | `"none"` | `"injected"` writes the values of `@inject`'s variables into the production CSS where the theme doesn't change them. See [theme variables](/docs/theme-variables/#leaving-the-variables-out-of-production). |
 | `prefix` | two characters from your package's name | Starts every class name in production, so that two builds on one page don't collide. `""` for none. |
 | `resolution` | `"global"` | How class names are shared. See below. |
 

@@ -25,6 +25,12 @@ pub(crate) fn interned<'a>(text: String) -> &'a str {
     text
 }
 
+/// What an `@inject` sets its property to: the variable it mints, or the variable's value where the
+/// build writes that out ([`crate::inline`]).
+fn minted<'a>(var_name: &str) -> &'a str {
+    crate::inline::value(var_name).unwrap_or_else(|| interned(format!("var({var_name})")))
+}
+
 // ── Output types ──────────────────────────────────────────────────────────────
 
 #[derive(Debug)]
@@ -253,7 +259,7 @@ fn fold_pseudo_injects<'a>(
                 ),
                 None => (format!("--{}-{}-{}", component, prop, suffix), None),
             };
-            let value: &'a str = interned(format!("var({})", var_name));
+            let value: &'a str = minted(&var_name);
             tokens.push(InjectedToken {
                 var_name,
                 property: prop.to_string(),
@@ -368,7 +374,7 @@ fn lower_nested_css_rule<'a>(
         for ib in &nr.inject_blocks {
             for &prop in &ib.properties {
                 let var_name = format!("--{}-{}", scope, prop);
-                let value: &'a str = interned(format!("var({})", var_name));
+                let value: &'a str = minted(&var_name);
                 tokens.push(InjectedToken {
                     var_name,
                     property: prop.to_string(),
@@ -1038,7 +1044,7 @@ fn nested_inject<'a>(
     } else {
         format!("--{path}-{prop}-{state}")
     };
-    let value: &'a str = interned(format!("var({var_name})"));
+    let value: &'a str = minted(&var_name);
     tokens.push(InjectedToken {
         var_name,
         property: prop.to_string(),
@@ -1310,7 +1316,7 @@ fn lower_ruleset<'a>(
                 for prop in ib.properties {
                     let var_name = format!("--{}-{}", scoped_name, prop);
                     let value: &'a str =
-                        interned(format!("var({})", var_name));
+                        minted(&var_name);
                     tokens.push(InjectedToken {
                         var_name,
                         property: prop.to_string(),
@@ -1449,7 +1455,7 @@ fn lower_variants_block<'a>(
                 for &prop in &ib.properties {
                     let var_name = format!("--{}-{}-{}-{}", selector, vname, opt.name, prop);
                     let value: &'a str =
-                        interned(format!("var({})", var_name));
+                        minted(&var_name);
                     tokens.push(InjectedToken {
                         var_name,
                         property: prop.to_string(),

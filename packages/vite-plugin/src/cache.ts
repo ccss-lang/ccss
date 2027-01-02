@@ -149,7 +149,7 @@ export function diffArtifacts(
  */
 export class Cache {
   entries: CacheEntries = {}
-  private prefix = ""
+  private settings = ""
   private references = ""
   private uses = ""
 
@@ -160,13 +160,16 @@ export class Cache {
   ) {}
 
   private get fingerprint(): string {
-    return this.compiler + this.prefix + this.references + this.uses
+    return this.compiler + this.settings + this.references + this.uses
   }
 
-  /** Take in `ccss.json`'s prefix, once the project's root is known. */
+  /** Take in `ccss.json`'s `prefix` and `inline`, once the project's root is known. */
   configure(): void {
-    const prefix = this.project.readPrefix()
-    this.prefix = prefix === undefined ? "" : ` prefix=${JSON.stringify(prefix)}`
+    this.settings = ""
+    for (const key of ["prefix", "inline"] as const) {
+      const value = this.project.readSetting(key)
+      if (value !== undefined) this.settings += ` ${key}=${JSON.stringify(value)}`
+    }
     this.references = ""
     this.uses = ""
   }
