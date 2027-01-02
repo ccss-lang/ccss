@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { EditorState } from "@codemirror/state";
-import { foldable, getIndentation, syntaxTree } from "@codemirror/language";
+import { ensureSyntaxTree, foldable, getIndentation, syntaxTree } from "@codemirror/language";
 import { ccss, ccssLanguage } from "../src/index";
 
 const doc = `.button {
@@ -17,8 +17,12 @@ const doc = `.button {
 }
 `;
 
+/** A state whose whole document is parsed. A new state parses for 20 ms at most, which a slow machine
+ * can exceed; the update makes the state take up the tree that `ensureSyntaxTree` finished. */
 function state(text = doc) {
-  return EditorState.create({ doc: text, extensions: [ccss()] });
+  const created = EditorState.create({ doc: text, extensions: [ccss()] });
+  expect(ensureSyntaxTree(created, text.length, 5000)).not.toBeNull();
+  return created.update({}).state;
 }
 
 describe("ccss() language support", () => {
