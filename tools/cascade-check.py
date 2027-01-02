@@ -19,6 +19,9 @@ its uses), so two declarations that both say `var(--x)` and `var(--y)` can't hid
 hook (`var(--mod-x, var(--spectrum-x))`, `--highcontrast-x` declared under forced-colors) then falls
 back as on a page, and a state that changes only the fallback shows.
 The ones no value fits in every use are listed in each run: those it can't see.
+Where the project's ccss.json has `"inline": "injected"`, a variable that dev reads and production
+has no mention of is one production wrote out as its value, so it's given that value, the one every
+theme in the dev build sets it to. It's an error if they set it to more than one, or none does.
 State pseudo-classes (:hover, :focus-visible, :disabled, ...) can't be set from --dump-dom, so every
 sheet is rewritten alike before it's drawn: each one becomes an attribute an element can carry
 (`:hover` -> `[data-force-hover]`; an opposite, `:enabled`, becomes `:not([data-force-disabled])`), in
@@ -458,7 +461,7 @@ const TYPES = [
 const names = [...new Set(SPEC.uses.map(u => u.name))];
 const type = Object.fromEntries(names.map(n => [n, 0]));
 const idx = Object.fromEntries(names.map((n, i) => [n, i]));
-const value = n => (n in type ? TYPES[type[n]](idx[n]) : '0');
+const value = n => n in SPEC.own ? SPEC.own[n] : (n in type ? TYPES[type[n]](idx[n]) : '0');
 for (let pass = 0; pass < 3; pass++) {
   for (const n of names) {
     const uses = SPEC.uses.filter(u => u.name === n && !u.prop.startsWith('--'));
@@ -573,6 +576,26 @@ def declared_uses(sheets):
     return [u for u in var_uses(sheets) if u['name'] in declared]
 
 
+def written_out(src, prod_sheets, dev_sheets):
+    """The variables production wrote out as their values (ccss.json's "inline"), each with the value
+    the dev build's themes set it to."""
+    config = os.path.join(src, 'ccss.json')
+    if not os.path.exists(config) or json.load(open(config)).get('inline', 'none') == 'none':
+        return {}
+    named = set(re.findall(r'--[\w-]+', ''.join(css for _, css in prod_sheets)))
+    gone = {u['name'] for u in var_uses(dev_sheets)} - named
+    values = {n: set() for n in gone}
+    for _, css in dev_sheets:
+        for _, _, body in rules_of(css):
+            for k, v in decls(body):
+                if k in gone:
+                    values[k].add(v)
+    apart = {n: sorted(v) for n, v in values.items() if len(v) != 1}
+    if apart:
+        sys.exit(f'production wrote out {len(apart)} variables the themes set to no one value: {dict(list(apart.items())[:5])}')
+    return {n: v.pop() for n, v in values.items()}
+
+
 def var_uses(sheets):
     uses, seen = [], set()
     for _, css in sheets:
@@ -622,7 +645,8 @@ def main():
     prod_rules = [r for _, css in prod_sheets for r in rules_of(css)]
     els = elements(prod_units, prod_rules, dev_units)
     uses = (declared_uses if a.fill == 'declared' else var_uses)(prod_sheets + dev_sheets)
-    meta.update(files=len(files), class_lists=len(prod_units), elements=len(els), vars=len(set(u['name'] for u in uses)),
+    own = written_out(a.src, prod_sheets, dev_sheets)
+    meta.update(files=len(files), written_out=len(own), class_lists=len(prod_units), elements=len(els), vars=len(set(u['name'] for u in uses)),
                 fill=a.fill, app_css=a.app_css and os.path.abspath(a.app_css), tag=a.tag)
     app = None
     if a.app_css:
@@ -631,7 +655,7 @@ def main():
         app = forced([('app', re.sub(imp, '', open(a.app_css).read()))])[0]
 
     def spec(which):
-        return {'uses': uses, 'elements': [{'key': e['key'], 'classes': e[which], 'attrs': e['attrs'],
+        return {'uses': uses, 'own': own, 'elements': [{'key': e['key'], 'classes': e[which], 'attrs': e['attrs'],
                                             'props': e['props'], **({'tag': a.tag} if a.tag else {})} for e in els]}
 
     # Line 1: production against dev.
@@ -734,7 +758,7 @@ def main():
                               'media': c['media']})
             sheets = prod_sheets if which == 'prod' else dev_sheets
             res = render(a.chrome, out, f'line3-{which}-{size.replace(",", "x")}', sheets,
-                         {'uses': uses, 'elements': elist}, size=size)
+                         {'uses': uses, 'own': own, 'elements': elist}, size=size)
             for k, r in res.items():
                 if r['media'] and any(norm(r['got'][p]) != norm(r['want'][p]) for p in r['want']):
                     misses3.setdefault(k, set()).add(which)
@@ -759,7 +783,8 @@ def main():
     json.dump(report, open(os.path.join(out, 'report.json'), 'w'), indent=1)
     print(f"cascade-check {meta['date']} {meta['machine']} ({meta['cpu']}, {meta['kernel']}), harness at {meta['commit']},"
           f" ccss {meta['ccss_sha256'][:12]}, {meta['chrome']}")
-    print(f"corpus {meta['src']}: {meta['files']} files, {meta['class_lists']} class lists, {meta['elements']} elements, {meta['vars']} custom properties")
+    print(f"corpus {meta['src']}: {meta['files']} files, {meta['class_lists']} class lists, {meta['elements']} elements, {meta['vars']} custom properties"
+          + (f", {meta['written_out']} written out as their values" if meta['written_out'] else ''))
     for n, w, v, r in lines:
         print(f"  line {n}: {w}: {v} (required {r}) {'PASS' if v <= r else 'FAIL'}")
     print(f"  line 3 covered {len(checks)} @media rules, skipped {len(skipped)} (selectors it can't build an element for:"

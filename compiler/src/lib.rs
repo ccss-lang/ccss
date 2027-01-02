@@ -14,6 +14,7 @@ pub mod prod;
 pub mod guards;
 pub mod incremental;
 pub mod index;
+pub mod inline;
 pub mod kept;
 pub mod layers;
 pub mod lower;

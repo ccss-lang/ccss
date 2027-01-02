@@ -419,6 +419,14 @@ fn is_custom_property(name: &str) -> bool {
     })
 }
 
+/// Each custom property `src` names outside its comments, strings and URLs, in order, and whether
+/// it's declared there, read as [`scan_custom_props`] reads them.
+pub(crate) fn custom_properties(src: &str) -> Vec<(Span, bool)> {
+    let mut named = Vec::new();
+    scan(src, &crate::checks::unread(src), |span, declares| named.push((span, declares)));
+    named
+}
+
 /// Each `var()` use in `src`, in order, read as [`scan_custom_props`] reads them: from the text
 /// alone, so also in a text that doesn't parse.
 pub fn var_uses(src: &str) -> Vec<Ref> {

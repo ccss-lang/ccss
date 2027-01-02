@@ -134,14 +134,14 @@ export class Project {
   }
 
   /**
-   * The `prefix` of the project's `ccss.json` ({@link configPath}), as written; none where it
-   * has none. The compiler reads and checks it; the plugin keys its cache on it.
+   * What the project's `ccss.json` ({@link configPath}) has for `key`, as written; none where it
+   * has nothing. The compiler reads and checks it; the plugin keys its cache on it.
    */
-  readPrefix(): unknown {
+  readSetting(key: "prefix" | "inline"): unknown {
     const path = this.configPath()
     if (!path) return undefined
     try {
-      return (JSON.parse(readFileSync(path, "utf-8")) as { prefix?: unknown } | null)?.prefix
+      return (JSON.parse(readFileSync(path, "utf-8")) as Record<string, unknown> | null)?.[key]
     } catch {
       // readResolution has said why.
       return undefined

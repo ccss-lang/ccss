@@ -1018,6 +1018,26 @@ describe("production build: the whole tree, then the modules (real compiler)", (
     expect(readFileSync(join(cache, "src", "a.ts"), "utf-8")).toMatch(/aStyles = "z_[\w-]+"/)
   })
 
+  maybe("inline in ccss.json, or a theme's new value, rebuilds classes whose own files haven't changed", async () => {
+    const themes = (dark: string) =>
+      `@palette[light] { --a-color: red; } @palette[dark] { --a-color: ${dark}; }`
+    const dir = project({ "src/a.ccss": ".a { @inject { color; } }", "src/theme.ccss": themes("red") })
+    const cache = join(dir, ".cache")
+    const sheet = async (inline: string, dark: string) => {
+      writeFileSync(join(dir, "ccss.json"), JSON.stringify({ inline, themeAxes: { palette: ["color"] } }))
+      writeFileSync(join(dir, "src", "theme.ccss"), themes(dark))
+      const plugin = ccss({ binary: realBinary, srcDir: join(dir, "src"), cacheDir: cache }) as any
+      plugin.configResolved(BUILD(dir))
+      await plugin.buildStart.call(pluginCtx())
+      return readFileSync(join(cache, "sheet", "ccss.css"), "utf-8")
+    }
+    expect(await sheet("none", "red")).toContain("color:var(--a-color)")
+    expect(await sheet("injected", "red")).not.toContain("--a-color")
+    expect(await sheet("injected", "blue")).toContain("color:var(--a-color)")
+    expect(await sheet("injected", "red")).not.toContain("--a-color")
+    expect(await sheet("none", "red")).toContain("color:var(--a-color)")
+  })
+
   maybe("an empty prefix leaves class names bare; the top layer keeps the default's name", async () => {
     const dir = project({ "src/a.ccss": ".a { color: red; }" })
     const cache = join(dir, ".cache")
