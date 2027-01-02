@@ -21,7 +21,7 @@ project of `.ccss` files, and says in its header what it needs.
 | | |
 |---|---|
 | `s2-check.py`, with `s2-port.py` | Lines 1 and 2, on a port of Spectrum 2. |
-| `cascade-check.py`, `size-check.py`, with `spectrum-port.py` | Line 3, on the application and on a port of Spectrum CSS. |
+| `cascade-check.py`, `size-check.py`, with `spectrum-port.py` and `bootstrap-port.py` | Line 3, on the application and on ports of Spectrum CSS and Bootstrap. |
 | `build-check.py` | Line 4. |
 | `hmr-check.mjs` | Line 5. |
 | `memory-check.py` | Line 6. |

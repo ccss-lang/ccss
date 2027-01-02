@@ -18,18 +18,20 @@ Counterfactuals, what an author would write without the construct (from the dev 
                 never names the composed class)
   no @inject    the minted variables removed: a value set alike in every variant of its axis is
                 written in place, the others become one override rule per theme block
-A growth curve repeats the rows over random subsets of the component sheets (theme sheets always
-included, each subset closed under its imports).
+A growth curve repeats line 3's two rows on random parts of the component sheets, each part built on its
+own (with every theme sheet, and the sheets its components import). A custom property declared outside the
+part is declared in a sheet of its own by `@property --name;`, which writes no CSS.
 
 Everything is minified by esbuild, then gzip -9 (zlib, no header time). Class strings are each
 static class, each variant base and each option string, and each chain entry's classes (the
 production resolver's), joined by newlines in path order.
 
 Exits 1 when CONTRIBUTING.md's contract line 3 misses: "atomic, as shipped" over "per-component,
-short names".
+short names" by more than --within per cent (0 unless given). Exits 1 before measuring when the dev build
+gives a class no name: the rows per component would be too small, and production would look too big.
 
 usage: python3 -I tools/size-check.py --ccss <bin> --src <dir> --out <dir> --esbuild <bin>
-           [--app <app source dir>] [--seeds 5] [--csso <node_modules/csso>]
+           [--app <app source dir>] [--seeds 7] [--within 0] [--csso <node_modules/csso>]
 """
 import argparse, collections, datetime, gzip, hashlib, importlib.util, json, os, platform, random
 import re, shutil, subprocess, sys
@@ -165,6 +167,41 @@ def shorten(css, strings):
     m = {t: short_name(i) for i, (t, _) in enumerate(use.most_common())}
     css = re.sub(r'\.(-?[A-Za-z_][\w-]*)', lambda x: '.' + m.get(x.group(1), x.group(1)), css)
     return css, [' '.join(m[t] for t in s.split()) for s in strings]
+
+
+def unnamed(out, files):
+    """The classes whose own name isn't in their class list, in a dev build, which always puts it there."""
+    bad = []
+    for f in files:
+        ts = open(os.path.join(out, f[:-len('.ccss')]) + '.ts').read()
+        bad += [f'{f}: {n}' for n in re.findall(r'export const (\w+Styles)\s*=\s*""', ts)]
+        bad += [f'{f}: {n}' for n in re.findall(r'export const (_\w+) = \{\s*base:\s*""', ts)]
+    return bad
+
+
+def part_rows(ccss, src, files, out):
+    """Line 3's two rows for these sheets of src alone, built in out."""
+    shutil.rmtree(out, ignore_errors=True)
+    part = os.path.join(out, 'src')
+    for f in files:
+        os.makedirs(os.path.dirname(os.path.join(part, f)), exist_ok=True)
+        shutil.copy(os.path.join(src, f), os.path.join(part, f))
+    if os.path.exists(os.path.join(src, 'ccss.json')):
+        shutil.copy(os.path.join(src, 'ccss.json'), part)
+    missing, jobs = set(), ''.join(f'{f}\t{out}/check\n' for f in files)
+    while True:
+        res = subprocess.run([ccss, '--build', '--src-dir', '.', '--dev'], input=jobs, cwd=part, capture_output=True, text=True)
+        new = set(re.findall(r'unknown custom property `(--[\w-]+)`', res.stdout)) - missing
+        if not new:
+            break
+        missing |= new
+        with open(os.path.join(part, 'declared-elsewhere.ccss'), 'w') as f:
+            f.write(''.join(f'@property {n};\n' for n in sorted(missing)))
+    built = cc.build(ccss, part, os.path.join(out, 'prod'), dev=False)
+    cc.build(ccss, part, os.path.join(out, 'dev'), dev=True)
+    dev = ''.join(c for _, c in cc.css_files(os.path.join(out, 'dev'), built))
+    return (row(*shorten(dev, ts_strings(os.path.join(out, 'dev'), built))),
+            row(cc.bundled(cc.css_files(os.path.join(out, 'prod'), built)), ts_strings(os.path.join(out, 'prod'), built)))
 
 
 def ts_deps(out, files):
@@ -558,7 +595,9 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--esbuild', required=True)
     ap.add_argument('--app', help="the app's own source (.ts/.tsx), to see which composed classes it names")
-    ap.add_argument('--seeds', type=int, default=5)
+    ap.add_argument('--seeds', type=int, default=7, help='random parts of each size in the growth curve')
+    ap.add_argument('--within', type=float, default=0, metavar='PCT',
+                    help='how far over a class per component production may be, in per cent (default 0)')
     ap.add_argument('--csso', help='the csso package directory, to add rows run through it')
     a = ap.parse_args()
     ESBUILD = os.path.abspath(a.esbuild)
@@ -581,6 +620,9 @@ def main():
     dev_sheets = cc.css_files(os.path.join(out, 'dev'), files)
     prod_strings = ts_strings(os.path.join(out, 'prod'), files)
     dev_strings = ts_strings(os.path.join(out, 'dev'), files)
+    if bad := unnamed(os.path.join(out, 'dev'), files):
+        sys.exit(f"{len(bad)} classes have no name in the dev build, so a class per component can't be measured: "
+                 f"{', '.join(bad[:5])}{', …' if len(bad) > 5 else ''}")
 
     rows = {}
     rows['per-component'] = row(''.join(c for _, c in dev_sheets), dev_strings)
@@ -650,11 +692,10 @@ def main():
     deps = ts_deps(os.path.join(out, 'dev'), files)
     comp_files = [f for f in files if f not in theme_files]
     curve = []
-    for seed in range(1, a.seeds + 1):
-        rng = random.Random(seed)
+    for seed in range(1, a.seeds + 1 if len(comp_files) > 1 else 1):
         shuffled = comp_files[:]
-        rng.shuffle(shuffled)
-        for frac in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+        random.Random(seed).shuffle(shuffled)
+        for frac in (0.05, 0.1, 0.2, 0.3, 0.5, 0.75):
             pick = set(shuffled[:max(1, round(frac * len(comp_files)))])
             stack = list(pick)
             while stack:
@@ -662,21 +703,10 @@ def main():
                     if d not in pick and d in deps:
                         pick.add(d)
                         stack.append(d)
-            sub = set(pick) | set(theme_files)
-            ds = [(f, c) for f, c in dev_sheets if f in sub]
-            ps = [(f, c) for f, c in prod_sheets if f in sub]
-            sub_files = [f for f in files if f in sub]
-            dstr = ts_strings(os.path.join(out, 'dev'), sub_files)
-            pstr = ts_strings(os.path.join(out, 'prod'), sub_files)
-            po = one_sheet(ps)
-            g, gs, _, _ = grouped(po, pstr)
-            dm = minify(''.join(c for _, c in ds))
-            curve.append({'seed': seed, 'fraction': frac, 'files': len(pick), 'class_strings': len(dstr),
-                          'per-component': row(''.join(c for _, c in ds), dstr)['total_gz'],
-                          'atomic, one sheet': row(po, pstr)['total_gz'],
-                          'grouped (prototype)': row(g, gs)['total_gz'],
-                          'floor': gz(floor(dm))})
-            print(f'  curve seed {seed} {frac:.1f}: {len(pick)} sheets', file=sys.stderr)
+            ref, got = part_rows(ccss, a.src, sorted(pick | set(theme_files)), os.path.join(out, 'part'))
+            curve.append({'seed': seed, 'fraction': frac, 'files': len(pick),
+                          'per-component, short names': ref, 'atomic, as shipped': got})
+    shutil.rmtree(os.path.join(out, 'part'), ignore_errors=True)
 
     report = {'meta': meta, 'rows': rows, 'grouping': {'atoms': n_atoms, 'groups': n_groups, 'groups_per_layer': n_groups_per_layer},
               'compose': compose_info, 'inject': inject_info, 'curve': curve}
@@ -693,11 +723,18 @@ def main():
     print(f"grouping: {n_atoms} atoms -> {n_groups} classes ({n_groups_per_layer} when each class keeps to one layer)")
     print(f"@compose: {compose_info}")
     print(f"@inject: {inject_info}")
+    for frac in sorted({c['fraction'] for c in curve}):
+        part = [c for c in curve if c['fraction'] == frac]
+        n = [c['files'] for c in part]
+        css, total = (sorted(c['atomic, as shipped'][k] / c['per-component, short names'][k] - 1 for c in part)
+                      for k in ('css_gz', 'total_gz'))
+        print(f"parts of {min(n)} to {max(n)} component sheets, as shipped against per-component with short names:"
+              f" CSS {css[len(css) // 2]:+.1%}, total {total[len(total) // 2]:+.1%} ({total[-1]:+.1%} to {total[0]:+.1%})")
     print(f"raw results: {out}/report.json")
     got, ref = rows['atomic, as shipped']['total_gz'], rows['per-component, short names']['total_gz']
     print(f"line 3: atomic, as shipped {got:,} B gzip against per-component with short names {ref:,}"
-          f" ({(got - ref) / ref:+.1%}) {'PASS' if got <= ref else 'FAIL'}")
-    if got > ref:
+          f" ({(got - ref) / ref:+.1%}, at most {a.within:+g}%) {'PASS' if got <= ref * (1 + a.within / 100) else 'FAIL'}")
+    if got > ref * (1 + a.within / 100):
         sys.exit(1)
 
 
