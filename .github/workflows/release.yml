@@ -43,9 +43,9 @@ jobs:
           rustup default "$RUST_TOOLCHAIN"
       - name: zig ${{ env.ZIG_VERSION }}
         if: runner.os == 'Linux'
-        uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
-        with:
-          version: ${{ env.ZIG_VERSION }}
+        run: |
+          python3 -m pip install --user --break-system-packages --only-binary :all: --require-hashes -r .github/zig.txt
+          test "$(python3 -m ziglang version)" = "$ZIG_VERSION"
       - name: cargo-zigbuild ${{ env.CARGO_ZIGBUILD_VERSION }}
         if: runner.os == 'Linux'
         run: cargo install cargo-zigbuild --version "$CARGO_ZIGBUILD_VERSION" --locked

@@ -1,5 +1,7 @@
 # ccss
 
+[![CI](https://github.com/ccss-lang/ccss/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ccss-lang/ccss/actions/workflows/ci.yml?query=branch%3Amain)
+
 ccss is CSS in which the order of the cascade is written in the source and checked by the compiler.
 A class is built from other classes, and it draws what it would draw had their declarations been
 written in it, at the place that names them:
